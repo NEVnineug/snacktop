@@ -1,5 +1,9 @@
 # Snack Top — новий сайт інтернет-магазину закусок до пива
 
+### 👉 [Переглянути сайт: nevnineug.github.io/snacktop](https://nevnineug.github.io/snacktop/)
+
+[![Deploy to GitHub Pages](https://github.com/NEVnineug/snacktop/actions/workflows/pages.yml/badge.svg)](https://github.com/NEVnineug/snacktop/actions/workflows/pages.yml)
+
 Редизайн [snacktop.com.ua](https://snacktop.com.ua/): той самий асортимент і контент
 (287 товарів, 14 категорій, відгуки, умови доставки, оплати, опту, повернення),
 нова структура, UI та UX.
