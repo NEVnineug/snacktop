@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { categories } from '../lib/catalog';
@@ -9,15 +10,15 @@ import { categories } from '../lib/catalog';
     <p class="nf__code" aria-hidden="true">4<span>0</span>4</p>
     <h1>Ой, цю закуску вже розібрали</h1>
     <p class="muted">Сторінку не знайдено — можливо, посилання застаріло або товар зник з асортименту.</p>
-    <form action="/catalog/" class="nf__search" role="search">
+    <form action={url('/catalog/')} class="nf__search" role="search">
       <label for="nfq" class="visually-hidden">Пошук</label>
       <input id="nfq" name="q" class="input" placeholder="Що шукаємо? Наприклад, кальмар" />
       <button class="btn btn--primary" type="submit"><Icon name="search" />Знайти</button>
     </form>
     <div class="nf__cats">
-      {categories.slice(0, 8).map((c) => <a href={`/${c.slug}/`} class="chip">{c.name}</a>)}
+      {categories.slice(0, 8).map((c) => <a href={url(`/${c.slug}/`)} class="chip">{c.name}</a>)}
     </div>
-    <a href="/" class="link">На головну <Icon name="arrow-right" /></a>
+    <a href={url('/')} class="link">На головну <Icon name="arrow-right" /></a>
   </div>
 </Base>
 

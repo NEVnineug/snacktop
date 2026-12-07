@@ -36,6 +36,29 @@ npm run preview   # перегляд зібраної версії
 npm run check     # перевірка типів
 ```
 
+## GitHub Pages
+
+Сайт автоматично публікується на GitHub Pages: **https://nevnineug.github.io/snacktop/**.
+Це робить `.github/workflows/pages.yml` після кожного push у `main` або `claude/awesome-turing-9np56t`
+(або вручну: Actions → Deploy to GitHub Pages → Run workflow).
+
+Одноразове налаштування: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+Як це працює:
+- сайт живе в підпапці `/snacktop/`, тому збірка отримує `BASE_PATH=/snacktop` і `SITE_URL`.
+  Усі внутрішні посилання проходять через `url()` із `src/lib/url.ts`;
+- копія на Pages закрита від індексації (`noindex`), щоб не конкурувати в Google з основним доменом.
+  Канонічні адреси вказують на snacktop.com.ua. Щоб дозволити індексацію, додайте змінну репозиторію
+  `PUBLIC_NOINDEX=0` (Settings → Secrets and variables → Actions → Variables);
+- адресу обробника форм для Pages задає змінна репозиторію `PUBLIC_FORM_ENDPOINT`.
+
+Локально зібрати точно як для Pages:
+
+```bash
+SITE_URL=https://nevnineug.github.io BASE_PATH=/snacktop npm run build
+SITE_URL=https://nevnineug.github.io BASE_PATH=/snacktop npm run preview   # http://localhost:4321/snacktop/
+```
+
 ## Приймання замовлень і заявок
 
 Сайт статичний, тож форми (замовлення, «Купити в 1 клік», зворотний дзвінок, відгук)

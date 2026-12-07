@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import ProductRail from '../components/ProductRail.astro';
@@ -70,8 +71,8 @@ const faqLd = {
           готові бокси для компанії. Відправляємо по Україні та за кордон.
         </p>
         <div class="hero__cta">
-          <a href="/sety/" class="btn btn--primary btn--lg">Обрати бокс <Icon name="arrow-right" /></a>
-          <a href="/catalog/" class="btn btn--ghost-light btn--lg">Весь каталог</a>
+          <a href={url('/sety/')} class="btn btn--primary btn--lg">Обрати бокс <Icon name="arrow-right" /></a>
+          <a href={url('/catalog/')} class="btn btn--ghost-light btn--lg">Весь каталог</a>
         </div>
         <ul role="list" class="hero__facts">
           <li>
@@ -156,14 +157,14 @@ const faqLd = {
           <p class="eyebrow">Каталог</p>
           <h2 id="cats-title">Що будемо смакувати?</h2>
         </div>
-        <a href="/catalog/" class="link">Усі {stats.products} товарів <Icon name="arrow-right" /></a>
+        <a href={url('/catalog/')} class="link">Усі {stats.products} товарів <Icon name="arrow-right" /></a>
       </div>
 
       <ul role="list" class="cats">
         {
           [featA, featB].map((c) => (
             <li class="cats__item cats__item--feat reveal">
-              <a href={`/${c.slug}/`} class="cat photo">
+              <a href={url(`/${c.slug}/`)} class="cat photo">
                 <img src={img(c.cover, 960)} alt="" width="960" height="1166" loading="lazy" />
                 <span class="cat__txt">
                   <strong>{c.name}</strong>
@@ -182,7 +183,7 @@ const faqLd = {
         {
           restCats.map((c) => (
             <li class="cats__item reveal">
-              <a href={`/${c.slug}/`} class="cat photo">
+              <a href={url(`/${c.slug}/`)} class="cat photo">
                 <img src={img(c.cover)} alt="" width="480" height="583" loading="lazy" />
                 <span class="cat__txt">
                   <strong>{c.name}</strong>
@@ -239,7 +240,7 @@ const faqLd = {
           </div>
 
           <div class="boxes__cta">
-            <a href="/sety/" class="btn btn--primary btn--lg">Усі бокси <Icon name="arrow-right" /></a>
+            <a href={url('/sety/')} class="btn btn--primary btn--lg">Усі бокси <Icon name="arrow-right" /></a>
             <a href={productUrl(heroMain)} class="link link--light">Дегустаційний бокс <Icon name="arrow-right" /></a>
           </div>
         </div>
@@ -274,7 +275,7 @@ const faqLd = {
           <p class="eyebrow">Як замовити</p>
           <h2 id="how-title">Від кошика до келиха — 4 кроки</h2>
         </div>
-        <a href="/oplata-i-dostavka/" class="link">Оплата і доставка <Icon name="arrow-right" /></a>
+        <a href={url('/oplata-i-dostavka/')} class="link">Оплата і доставка <Icon name="arrow-right" /></a>
       </div>
       <ol role="list" class="steps">
         <li class="reveal">
@@ -313,7 +314,7 @@ const faqLd = {
           <p class="eyebrow">Для бізнесу та великих компаній</p>
           <h2 id="whs-title">Оптовим покупцям: знижки до&nbsp;10% і&nbsp;відправки за&nbsp;кордон</h2>
           <p>Замовляйте для бару, магазину чи корпоративу прямо на сайті — оберіть оплату «Оптовий покупець», і менеджер узгодить деталі.</p>
-          <a href="/optovym-pokuptsiam/" class="btn btn--dark btn--lg">Умови для опту <Icon name="arrow-right" /></a>
+          <a href={url('/optovym-pokuptsiam/')} class="btn btn--dark btn--lg">Умови для опту <Icon name="arrow-right" /></a>
         </div>
         <ul role="list" class="whs__tiers">
           {
@@ -343,7 +344,7 @@ const faqLd = {
             <strong>{ratingStr} з 5</strong> — середня оцінка за {stats.reviews} відгуками про товари
           </p>
         </div>
-        <a href="/store-reviews/" class="link">Відгуки про магазин <Icon name="arrow-right" /></a>
+        <a href={url('/store-reviews/')} class="link">Відгуки про магазин <Icon name="arrow-right" /></a>
       </div>
       <div class="rev-rail" data-rail-wrap>
         <ul role="list" class="rail">

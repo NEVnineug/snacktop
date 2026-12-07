@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
@@ -34,8 +35,8 @@ const demo = !site.formEndpoint;
       <h2>У кошику поки порожньо</h2>
       <p class="muted">Додайте закуски, і повертайтесь — оформлення займе хвилину.</p>
       <div class="co-empty__actions">
-        <a href="/catalog/" class="btn btn--primary btn--lg">До каталогу</a>
-        <a href="/sety/" class="btn btn--ghost btn--lg">Обрати бокс</a>
+        <a href={url('/catalog/')} class="btn btn--primary btn--lg">До каталогу</a>
+        <a href={url('/sety/')} class="btn btn--ghost btn--lg">Обрати бокс</a>
       </div>
     </div>
 
@@ -45,7 +46,7 @@ const demo = !site.formEndpoint;
       <h2>Дякуємо! Замовлення прийнято</h2>
       <p>Номер заявки <strong data-co-number></strong>. Менеджер зв’яжеться з вами, щоб підтвердити замовлення. Відправляємо протягом {site.shipDays}.</p>
       <div class="co-done__sum" data-co-done-sum></div>
-      <a href="/" class="btn btn--dark btn--lg">На головну</a>
+      <a href={url('/')} class="btn btn--dark btn--lg">На головну</a>
     </div>
 
     <form class="co" data-form="checkout" novalidate data-co-form hidden>
@@ -203,7 +204,7 @@ const demo = !site.formEndpoint;
             Підтвердити замовлення
           </button>
           <p class="co-legal">
-            Натискаючи кнопку, ви погоджуєтесь з <a href="/privacypolicy/">Угодою користувача</a> та обробкою персональних даних.
+            Натискаючи кнопку, ви погоджуєтесь з <a href={url('/privacypolicy/')}>Угодою користувача</a> та обробкою персональних даних.
           </p>
         </div>
         <ul role="list" class="co-trust">
@@ -217,6 +218,7 @@ const demo = !site.formEndpoint;
 </Base>
 
 <script>
+  import { url } from '../lib/url';
   import { cart, money, imgUrl, esc, stepper, MIN_ORDER, tierFor, normalizePhone, submitForm } from '../scripts/store';
 
   const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
@@ -268,7 +270,7 @@ const demo = !site.formEndpoint;
     const min = $('[data-co-min]')!;
     const left = MIN_ORDER - sub;
     min.hidden = left <= 0;
-    min.innerHTML = `Мінімальна сума замовлення — ${money(MIN_ORDER)}. Додайте ще <strong>${money(left)}</strong>. <a href="/catalog/">До каталогу</a>`;
+    min.innerHTML = `Мінімальна сума замовлення — ${money(MIN_ORDER)}. Додайте ще <strong>${money(left)}</strong>. <a href="${url('/catalog/')}">До каталогу</a>`;
     $<HTMLButtonElement>('[data-co-submit]')!.disabled = left > 0;
   }
 

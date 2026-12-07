@@ -1,4 +1,5 @@
 ---
+import { url, stripBase } from '../lib/url';
 import Base from './Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Icon from '../components/Icon.astro';
@@ -13,7 +14,7 @@ interface Props {
   wide?: boolean;
 }
 const { title, lead, eyebrow = 'Покупцям', description, jsonld, wide = false } = Astro.props;
-const path = Astro.url.pathname;
+const path = stripBase(Astro.url.pathname);
 ---
 
 <Base title={title} description={description ?? lead} jsonld={jsonld}>
@@ -32,7 +33,7 @@ const path = Astro.url.pathname;
         <nav aria-label="Інформація для покупців" class="info__nav">
           {
             infoNav.map((l) => (
-              <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>
+              <a href={l.href} aria-current={url(path) === l.href ? 'page' : undefined}>
                 {l.label}
                 <Icon name="chevron-right" size={16} />
               </a>

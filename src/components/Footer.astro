@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
 import { site, infoNav } from '../lib/site';
@@ -21,7 +22,7 @@ const year = new Date().getFullYear();
 
     <div class="ftr__grid">
       <div class="ftr__brand">
-        <a href="/"><Logo variant="light" /></a>
+        <a href={url('/')}><Logo variant="light" /></a>
         <p class="muted">{site.tagline}. Закуски до пива для дому, компанії та бізнесу — роздріб і опт.</p>
         <ul role="list" class="ftr__social">
           {
@@ -39,7 +40,7 @@ const year = new Date().getFullYear();
       <nav aria-label="Каталог" class="ftr__col ftr__col--cats">
         <h3>Каталог</h3>
         <ul role="list">
-          {categories.map((c) => <li><a href={`/${c.slug}/`}>{c.name}</a></li>)}
+          {categories.map((c) => <li><a href={url(`/${c.slug}/`)}>{c.name}</a></li>)}
         </ul>
       </nav>
 
@@ -47,8 +48,8 @@ const year = new Date().getFullYear();
         <h3>Покупцям</h3>
         <ul role="list">
           {infoNav.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
-          <li><a href="/favorites/">Обране</a></li>
-          <li><a href="/privacypolicy/">Угода користувача</a></li>
+          <li><a href={url('/favorites/')}>Обране</a></li>
+          <li><a href={url('/privacypolicy/')}>Угода користувача</a></li>
         </ul>
       </nav>
 

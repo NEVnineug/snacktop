@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import ProductCard from './ProductCard.astro';
 import Icon from './Icon.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
@@ -254,7 +255,7 @@ const PAGE = 24;
     <div class="cat-others__list">
       {
         others.map((c) => (
-          <a href={`/${c.slug}/`} class="chip">
+          <a href={url(`/${c.slug}/`)} class="chip">
             {c.name} <span class="count">{c.count}</span>
           </a>
         ))

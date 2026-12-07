@@ -1,3 +1,4 @@
+import { url } from './url';
 import productsRaw from '../data/products.json';
 import categoriesRaw from '../data/categories.json';
 import storeReviewsRaw from '../data/reviews.json';
@@ -67,8 +68,9 @@ export const getProduct = (slug: string) => bySlug.get(slug) ?? byLegacy.get(slu
 export const getCategory = (slug: string) => categories.find((c) => c.slug === slug);
 
 /** URL path for a product — identical to the legacy shop URL to keep SEO. */
-export const productUrl = (p: Product) => p.legacyUrl;
-export const categoryUrl = (slug: string) => `/${slug}/`;
+export const productPath = (p: Product) => p.legacyUrl;
+export const productUrl = (p: Product) => url(p.legacyUrl);
+export const categoryUrl = (slug: string) => url(`/${slug}/`);
 
 export const inCategory = (slug: string) =>
   products.filter((p) => p.categories.includes(slug) || p.subcategory === slug);
@@ -84,7 +86,7 @@ export const homeNew = (homeRaw.new as string[]).map((s) => getProduct(s)!).filt
 /* ---------- images ---------- */
 const sizes = imageSizes as unknown as Record<string, [number, number]>;
 export function img(base: string, w: 480 | 960 = 480) {
-  return `/images/products/${base}-${w}.webp`;
+  return url(`/images/products/${base}-${w}.webp`);
 }
 export function imgSize(base: string, w: 480 | 960 = 480): [number, number] {
   const s = sizes[base] ?? [960, 1166];

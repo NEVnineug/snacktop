@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import Icon from './Icon.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 import ProductRail from './ProductRail.astro';
@@ -53,8 +54,8 @@ const specs: [string, string][] = [
 ];
 
 const crumbs = [
-  { href: `/${cat.slug}/`, label: cat.name },
-  ...(sub ? [{ href: `/${sub.slug}/`, label: sub.name }] : []),
+  { href: url(`/${cat.slug}/`), label: cat.name },
+  ...(sub ? [{ href: url(`/${sub.slug}/`), label: sub.name }] : []),
   { label: p.title },
 ];
 ---
@@ -86,7 +87,7 @@ const crumbs = [
           ) : (
             <div class="photo photo--placeholder pp__ph">
               <div>
-                <img src="/brand/logo-mark-white-400.png" alt="" width="159" height="150" />
+                <img src={url('/brand/logo-mark-white-400.png')} alt="" width="159" height="150" />
                 <span>Фото незабаром</span>
               </div>
             </div>
@@ -166,7 +167,7 @@ const crumbs = [
               </span>
             )
           }
-          <a class="pp__fact pp__fact--link" href={`/${cat.slug}/`}>
+          <a class="pp__fact pp__fact--link" href={url(`/${cat.slug}/`)}>
             {cat.name}
           </a>
         </div>
@@ -248,7 +249,7 @@ const crumbs = [
           </li>
           <li>
             <Icon name="globe" size={20} />
-            <span>Доставка <a href="/oplata-i-dostavka/#abroad">за кордон</a> — після повної передоплати</span>
+            <span>Доставка <a href={url('/oplata-i-dostavka/#abroad')}>за кордон</a> — після повної передоплати</span>
           </li>
           <li>
             <Icon name="info" size={20} />
@@ -426,7 +427,7 @@ const crumbs = [
       <div>
         <Icon name="return" size={26} />
         <h3>Якість</h3>
-        <p>Якщо продукт неналежної якості — замінимо або повернемо кошти. <a href="/obmin-ta-povernennya/">Умови</a></p>
+        <p>Якщо продукт неналежної якості — замінимо або повернемо кошти. <a href={url('/obmin-ta-povernennya/')}>Умови</a></p>
       </div>
     </div>
   </section>
@@ -436,7 +437,7 @@ const crumbs = [
       <section class="pblock" aria-labelledby="rel-h">
         <div class="section-head">
           <h2 id="rel-h">Схожі товари</h2>
-          <a href={`/${(sub ?? cat).slug}/`} class="link">
+          <a href={url(`/${(sub ?? cat).slug}/`)} class="link">
             Усі «{(sub ?? cat).name}» <Icon name="arrow-right" />
           </a>
         </div>

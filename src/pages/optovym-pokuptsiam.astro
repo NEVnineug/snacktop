@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import Info from '../layouts/Info.astro';
 import Icon from '../components/Icon.astro';
 import { wholesaleTiers, site } from '../lib/site';
@@ -47,14 +48,14 @@ import { formatPrice } from '../lib/catalog';
       <li><div><strong>Менеджер підтвердить деталі</strong><p>Узгодимо асортимент, оплату та доставку — по Україні або за кордон.</p></div></li>
     </ol>
     <div class="w-cta">
-      <a href="/catalog/" class="btn btn--primary btn--lg">До каталогу <Icon name="arrow-right" /></a>
+      <a href={url('/catalog/')} class="btn btn--primary btn--lg">До каталогу <Icon name="arrow-right" /></a>
       <a href={site.phones[0].href} class="btn btn--ghost btn--lg"><Icon name="phone" />{site.phones[0].display}</a>
     </div>
   </section>
 
   <p class="icallout icallout--teal">
     <Icon name="globe" />
-    <span>Відправляємо оптові замовлення за кордон — після повної передоплати, перевізником на ваш вибір. <a href="/oplata-i-dostavka/#abroad">Деталі доставки</a></span>
+    <span>Відправляємо оптові замовлення за кордон — після повної передоплати, перевізником на ваш вибір. <a href={url('/oplata-i-dostavka/#abroad')}>Деталі доставки</a></span>
   </p>
 </Info>
 

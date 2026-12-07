@@ -1,20 +1,21 @@
 ---
+import { url, stripBase } from '../lib/url';
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
 import { site, infoNav } from '../lib/site';
 import { categories, img, productsWord } from '../lib/catalog';
 
-const path = Astro.url.pathname;
+const path = stripBase(Astro.url.pathname);
 ---
 
 <div class="topbar" role="region" aria-label="Доставка та інформація">
   <div class="container topbar__in">
     <p class="topbar__msg">
       <Icon name="truck" size={18} />
-      <span>Відправка за {site.shipDays} · Нова пошта по Україні · <a href="/oplata-i-dostavka/#abroad">Доставка за кордон</a></span>
+      <span>Відправка за {site.shipDays} · Нова пошта по Україні · <a href={url('/oplata-i-dostavka/#abroad')}>Доставка за кордон</a></span>
     </p>
     <nav aria-label="Інформація" class="topbar__nav">
-      {infoNav.map((l) => <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>)}
+      {infoNav.map((l) => <a href={l.href} aria-current={url(path) === l.href ? 'page' : undefined}>{l.label}</a>)}
     </nav>
   </div>
 </div>
@@ -25,7 +26,7 @@ const path = Astro.url.pathname;
       <Icon name="menu" />
     </button>
 
-    <a href="/" class="hdr__logo">
+    <a href={url('/')} class="hdr__logo">
       <Logo />
     </a>
 
@@ -42,7 +43,7 @@ const path = Astro.url.pathname;
       </button>
     </div>
 
-    <form class="hdr__search" action="/catalog/" method="get" role="search" data-search>
+    <form class="hdr__search" action={url('/catalog/')} method="get" role="search" data-search>
       <label for="q" class="visually-hidden">Пошук товарів</label>
       <Icon name="search" size={20} class="hdr__search-ico" />
       <input
@@ -94,7 +95,7 @@ const path = Astro.url.pathname;
       <button class="icon-btn hdr__search-btn" type="button" data-search-open aria-label="Пошук">
         <Icon name="search" />
       </button>
-      <a href="/favorites/" class="icon-btn hdr__fav" aria-label="Обране">
+      <a href={url('/favorites/')} class="icon-btn hdr__fav" aria-label="Обране">
         <Icon name="heart" />
         <span class="dot" data-fav-count hidden>0</span>
       </a>
@@ -114,7 +115,7 @@ const path = Astro.url.pathname;
         {
           categories.map((c) => (
             <li>
-              <a href={`/${c.slug}/`} aria-current={path.startsWith(`/${c.slug}/`) ? 'page' : undefined}>
+              <a href={url(`/${c.slug}/`)} aria-current={path.startsWith(`/${c.slug}/`) ? 'page' : undefined}>
                 {c.name}
               </a>
             </li>
@@ -130,7 +131,7 @@ const path = Astro.url.pathname;
         {
           categories.map((c) => (
             <li>
-              <a href={`/${c.slug}/`} class="mega__item">
+              <a href={url(`/${c.slug}/`)} class="mega__item">
                 <img src={img(c.cover)} alt="" width="56" height="56" loading="lazy" />
                 <span>
                   <strong>{c.name}</strong>
@@ -141,7 +142,7 @@ const path = Astro.url.pathname;
           ))
         }
       </ul>
-      <a href="/sety/" class="mega__promo">
+      <a href={url('/sety/')} class="mega__promo">
         <img src={img('dehustatsiinyi-boks-1.3-kh-1', 960)} alt="" loading="lazy" width="480" height="583" />
         <span class="mega__promo-txt">
           <span class="badge badge--hit">Хіт</span>

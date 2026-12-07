@@ -1,3 +1,4 @@
+import { url } from '../lib/url';
 /** Client-side cart & wishlist persisted in localStorage (synced across tabs). */
 export interface CP {
   id: number;
@@ -102,7 +103,7 @@ window.addEventListener('storage', (e) => {
 /* ---------- shared helpers ---------- */
 export const money = (n: number) => `${n.toLocaleString('uk-UA').replace(/ | /g, ' ')} грн`;
 export const imgUrl = (base: string | null, w: 480 | 960 = 480) =>
-  base ? `/images/products/${base}-${w}.webp` : '/brand/placeholder.webp';
+  url(base ? `/images/products/${base}-${w}.webp` : '/brand/placeholder.webp');
 export const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 

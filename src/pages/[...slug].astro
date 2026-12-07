@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import CatalogView from '../components/CatalogView.astro';
 import ProductView from '../components/ProductView.astro';
@@ -11,6 +12,7 @@ import {
   type Category,
   img,
   productUrl,
+  productPath,
   formatPrice,
 } from '../lib/catalog';
 import { site } from '../lib/site';
@@ -24,7 +26,7 @@ export function getStaticPaths() {
     })),
   );
   const prods = products.map((p) => ({
-    params: { slug: productUrl(p).replace(/^\/|\/$/g, '') },
+    params: { slug: productPath(p).replace(/^\/|\/$/g, '') },
     props: { kind: 'product' as const, product: p },
   }));
   return [...cats, ...subs, ...prods];
@@ -62,13 +64,13 @@ if (props.kind === 'product') {
       '@type': 'Product',
       name: p.title,
       sku: p.sku,
-      image: p.images.map((i) => new URL(img(i, 960), site.url).href),
+      image: p.images.map((i) => new URL(img(i, 960), Astro.site ?? site.url).href),
       description: plain(p),
       category: getCategory(p.category)?.name,
       brand: { '@type': 'Brand', name: 'Snack Top' },
       offers: {
         '@type': 'Offer',
-        url: new URL(productUrl(p), site.url).href,
+        url: new URL(productPath(p), site.url).href,
         priceCurrency: 'UAH',
         price: p.price,
         availability: availUrl,
@@ -116,7 +118,7 @@ if (props.kind === 'product') {
         products={inCategory(props.category.slug)}
         crumbs={[{ label: props.category.name }]}
         currentSlug={props.category.slug}
-        links={props.category.subcategories.map((s) => ({ href: `/${s.slug}/`, label: s.name, count: s.count }))}
+        links={props.category.subcategories.map((s) => ({ href: url(`/${s.slug}/`), label: s.name, count: s.count }))}
       />
     )
   }
@@ -125,12 +127,12 @@ if (props.kind === 'product') {
       <CatalogView
         title={props.sub.name}
         products={inCategory(props.sub.slug)}
-        crumbs={[{ href: `/${props.category.slug}/`, label: props.category.name }, { label: props.sub.name }]}
+        crumbs={[{ href: url(`/${props.category.slug}/`), label: props.category.name }, { label: props.sub.name }]}
         currentSlug={props.category.slug}
         links={[
-          { href: `/${props.category.slug}/`, label: 'Усе м’ясо', count: props.category.count },
+          { href: url(`/${props.category.slug}/`), label: 'Усе м’ясо', count: props.category.count },
           ...props.category.subcategories.map((s) => ({
-            href: `/${s.slug}/`,
+            href: url(`/${s.slug}/`),
             label: s.name,
             count: s.count,
             current: s.slug === props.sub.slug,

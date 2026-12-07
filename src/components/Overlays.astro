@@ -1,11 +1,12 @@
 ---
+import { url, stripBase } from '../lib/url';
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
 import { site, infoNav } from '../lib/site';
 import { categories, img, productsWord, homeHits, toClient } from '../lib/catalog';
 
 const upsell = homeHits.filter((p) => p.availability === 'in_stock').slice(0, 8).map(toClient);
-const path = Astro.url.pathname;
+const path = stripBase(Astro.url.pathname);
 ---
 
 <!-- Cart drawer -->
@@ -25,10 +26,10 @@ const path = Astro.url.pathname;
       <h3>Кошик поки порожній</h3>
       <p class="muted">Почніть з хітів — або зберіть свій набір із 280+ закусок.</p>
       <div class="cempty__links">
-        <a href="/sety/" class="chip">Бокси</a>
-        <a href="/dzherky/" class="chip">Джерки</a>
-        <a href="/sneky/" class="chip">Кальмар</a>
-        <a href="/horikhy/" class="chip">Горіхи</a>
+        <a href={url('/sety/')} class="chip">Бокси</a>
+        <a href={url('/dzherky/')} class="chip">Джерки</a>
+        <a href={url('/sneky/')} class="chip">Кальмар</a>
+        <a href={url('/horikhy/')} class="chip">Горіхи</a>
       </div>
     </div>
     <section class="upsell" data-upsell>
@@ -42,7 +43,7 @@ const path = Astro.url.pathname;
       <strong data-cart-subtotal>0 грн</strong>
     </div>
     <p class="sheet__hint" data-wholesale-hint hidden></p>
-    <a href="/checkout/" class="btn btn--primary btn--lg btn--block" data-checkout-link>
+    <a href={url('/checkout/')} class="btn btn--primary btn--lg btn--block" data-checkout-link>
       Оформити замовлення <Icon name="arrow-right" />
     </a>
     <button type="button" class="btn btn--ghost btn--block" data-close>Продовжити покупки</button>
@@ -53,7 +54,7 @@ const path = Astro.url.pathname;
 <!-- Mobile menu -->
 <dialog id="mobile-menu" class="sheet sheet--left" aria-label="Меню" data-menu>
   <div class="sheet__head">
-    <a href="/" aria-label="На головну"><Logo /></a>
+    <a href={url('/')} aria-label="На головну"><Logo /></a>
     <button class="icon-btn" type="button" data-close aria-label="Закрити меню"><Icon name="close" /></button>
   </div>
   <div class="sheet__body mm">
@@ -62,7 +63,7 @@ const path = Astro.url.pathname;
       {
         categories.map((c) => (
           <li>
-            <a href={`/${c.slug}/`} aria-current={path.startsWith(`/${c.slug}/`) ? 'page' : undefined}>
+            <a href={url(`/${c.slug}/`)} aria-current={path.startsWith(`/${c.slug}/`) ? 'page' : undefined}>
               <img src={img(c.cover)} alt="" width="44" height="44" loading="lazy" />
               <span>
                 <strong>{c.name}</strong>
@@ -136,10 +137,10 @@ const path = Astro.url.pathname;
 
 <!-- Mobile tab bar -->
 <nav class="tabbar" aria-label="Швидка навігація">
-  <a href="/" aria-current={path === '/' ? 'page' : undefined}><Icon name="home" /><span>Головна</span></a>
+  <a href={url('/')} aria-current={path === '/' ? 'page' : undefined}><Icon name="home" /><span>Головна</span></a>
   <button type="button" data-open="menu"><Icon name="grid" /><span>Каталог</span></button>
   <button type="button" data-search-open><Icon name="search" /><span>Пошук</span></button>
-  <a href="/favorites/" aria-current={path === '/favorites/' ? 'page' : undefined}>
+  <a href={url('/favorites/')} aria-current={path === '/favorites/' ? 'page' : undefined}>
     <span class="tabbar__ico"><Icon name="heart" /><span class="tabbar__dot" data-fav-count hidden></span></span><span>Обране</span>
   </a>
   <button type="button" data-open="cart">

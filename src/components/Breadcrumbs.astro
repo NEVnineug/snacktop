@@ -1,4 +1,5 @@
 ---
+import { url, stripBase } from '../lib/url';
 import { site } from '../lib/site';
 interface Props {
   items: { href?: string; label: string }[];
@@ -12,7 +13,7 @@ const ld = {
     '@type': 'ListItem',
     position: i + 1,
     name: c.label,
-    ...(c.href ? { item: new URL(c.href, site.url).href } : {}),
+    ...(c.href ? { item: new URL(stripBase(c.href), site.url).href } : {}),
   })),
 };
 ---
@@ -23,7 +24,7 @@ const ld = {
       all.map((c, i) =>
         c.href && i < all.length - 1 ? (
           <li>
-            <a href={c.href}>{c.label}</a>
+            <a href={url(c.href)}>{c.label}</a>
           </li>
         ) : (
           <li>

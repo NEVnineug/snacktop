@@ -1,3 +1,4 @@
+import { url } from '../lib/url';
 import {
   cart,
   fav,
@@ -221,7 +222,7 @@ document.addEventListener('click', (e) => {
     e.preventDefault();
     const p: CP = JSON.parse(favBtn.dataset.fav!);
     const on = fav.toggle(p);
-    if (on) toast(`${ICON.check}<span>Додано в обране</span><a href="/favorites/">Переглянути</a>`, 2400);
+    if (on) toast(`${ICON.check}<span>Додано в обране</span><a href="${url('/favorites/')}">Переглянути</a>`, 2400);
     return;
   }
 
@@ -418,7 +419,7 @@ interface Idx extends CP {
 let index: Idx[] | null = null;
 let indexPromise: Promise<Idx[]> | null = null;
 const loadIndex = () =>
-  (indexPromise ??= fetch('/search-index.json')
+  (indexPromise ??= fetch(url('/search-index.json'))
     .then((r) => r.json())
     .then((d: Idx[]) => (index = d)));
 
@@ -489,7 +490,7 @@ async function renderSearch() {
   active = -1;
   results.innerHTML = found.length
     ? `
-      ${cats.length > 1 ? `<div class="sr__cats">${cats.map(([slug, name]) => `<a class="chip" href="/${slug}/">${esc(name)}</a>`).join('')}</div>` : ''}
+      ${cats.length > 1 ? `<div class="sr__cats">${cats.map(([slug, name]) => `<a class="chip" href="${url(`/${slug}/`)}">${esc(name)}</a>`).join('')}</div>` : ''}
       ${top
         .map(
           (p, i) => `
@@ -500,7 +501,7 @@ async function renderSearch() {
         </a>`,
         )
         .join('')}
-      <a class="sr__all" href="/catalog/?q=${encodeURIComponent(q)}">Усі результати · ${found.length} ${plural(found.length, 'товар', 'товари', 'товарів')} ${ICON.arrow}</a>`
+      <a class="sr__all" href="${url('/catalog/')}?q=${encodeURIComponent(q)}">Усі результати · ${found.length} ${plural(found.length, 'товар', 'товари', 'товарів')} ${ICON.arrow}</a>`
     : `<div class="sr__empty">${ICON.search}<p>За запитом «${esc(q)}» нічого не знайшли.<br>Спробуйте «кальмар», «джерки» чи «сир».</p></div>`;
   results.hidden = false;
   searchInput.setAttribute('aria-expanded', 'true');

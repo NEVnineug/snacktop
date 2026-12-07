@@ -1,3 +1,4 @@
+import { url } from './url';
 /**
  * Store-wide settings & copy. Everything a manager might want to change
  * (phones, socials, thresholds, delivery terms) lives here.
@@ -50,12 +51,12 @@ export const deliveryMethods = [
 ] as const;
 
 export const infoNav = [
-  { href: '/pro-nas/', label: 'Про нас' },
-  { href: '/oplata-i-dostavka/', label: 'Оплата і доставка' },
-  { href: '/obmin-ta-povernennya/', label: 'Обмін та повернення' },
-  { href: '/optovym-pokuptsiam/', label: 'Оптовим покупцям' },
-  { href: '/store-reviews/', label: 'Відгуки' },
-  { href: '/kontaktna-informatsiya/', label: 'Контакти' },
+  { href: url('/pro-nas/'), label: 'Про нас' },
+  { href: url('/oplata-i-dostavka/'), label: 'Оплата і доставка' },
+  { href: url('/obmin-ta-povernennya/'), label: 'Обмін та повернення' },
+  { href: url('/optovym-pokuptsiam/'), label: 'Оптовим покупцям' },
+  { href: url('/store-reviews/'), label: 'Відгуки' },
+  { href: url('/kontaktna-informatsiya/'), label: 'Контакти' },
 ];
 
 export const faq = [

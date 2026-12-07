@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import Info from '../layouts/Info.astro';
 import Icon from '../components/Icon.astro';
 import { categories, img, stats } from '../lib/catalog';
@@ -30,7 +31,7 @@ const tiles = categories.slice(0, 8);
         смаком і свіжістю.
       </p>
       <p>
-        Також ми створюємо <a href="/sety/">готові бокси із закусками</a>, які ідеально підходять для вечірок, зустрічей із друзями або сімейного
+        Також ми створюємо <a href={url('/sety/')}>готові бокси із закусками</a>, які ідеально підходять для вечірок, зустрічей із друзями або сімейного
         відпочинку. Це зручний спосіб отримати одразу кілька улюблених снеків в одному наборі.
       </p>
     </div>
