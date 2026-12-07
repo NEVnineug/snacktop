@@ -53,6 +53,76 @@ function syncFavButtons() {
 }
 
 /* ============================================================
+   Add-to-cart buttons mirror the cart
+   - product cards: the button turns into a − qty + stepper
+   - labelled buttons (.btn): green "У кошику · N шт", click opens the cart
+   - icon buttons: green with a quantity badge
+   - the product page quantity field controls the cart line once added
+   ============================================================ */
+const pidOf = (el: HTMLElement) => Number((el.dataset.pid ??= String(JSON.parse(el.dataset.add!).id)));
+
+function syncAddButtons() {
+  $$('[data-add]').forEach((b) => {
+    const id = pidOf(b);
+    const q = cart.qty(id);
+    b.classList.toggle('in-cart', q > 0);
+    if (q) b.setAttribute('data-in-cart', String(q));
+    else b.removeAttribute('data-in-cart');
+
+    // labelled buttons
+    if (b.classList.contains('btn')) {
+      b.dataset.html ??= b.innerHTML;
+      b.dataset.label ??= b.getAttribute('aria-label') ?? '';
+      if (q) {
+        const short = b.classList.contains('btn--sm') || !!b.closest('[data-buybar]');
+        b.innerHTML = `${ICON.check}<span>У кошику · ${q}${short ? '' : ' шт'}</span>`;
+        b.setAttribute('aria-label', `У кошику ${q} шт. Відкрити кошик`);
+      } else {
+        b.innerHTML = b.dataset.html;
+        if (b.dataset.label) b.setAttribute('aria-label', b.dataset.label);
+        else b.removeAttribute('aria-label');
+      }
+    }
+
+    // product card: swap the button for a stepper
+    if (b.classList.contains('pcard__add')) {
+      let box = b.nextElementSibling as HTMLElement | null;
+      if (!box?.classList.contains('pcard__qty')) {
+        box = document.createElement('div');
+        box.className = 'pcard__qty';
+        b.after(box);
+      }
+      b.hidden = q > 0;
+      box.hidden = q === 0;
+      const cur = $<HTMLInputElement>('input', box);
+      if (q && (!cur || Number(cur.value) !== q)) box.innerHTML = stepper(id, q);
+      if (!q) box.innerHTML = '';
+    }
+
+    // product page: bind the quantity field to the cart line
+    if (b.dataset.qtyFrom) {
+      const input = $<HTMLInputElement>(b.dataset.qtyFrom);
+      const wrap = input?.closest<HTMLElement>('[data-qty]');
+      if (input && wrap) {
+        const minus = $<HTMLButtonElement>('[data-step="-1"]', wrap)!;
+        minus.dataset.html ??= minus.innerHTML;
+        if (q) {
+          wrap.setAttribute('data-id', String(id));
+          if (document.activeElement !== input) input.value = String(q);
+          minus.innerHTML = q <= 1 ? ICON.trash : minus.dataset.html;
+          minus.setAttribute('aria-label', q <= 1 ? 'Видалити з кошика' : 'Зменшити кількість');
+        } else if (wrap.hasAttribute('data-id')) {
+          wrap.removeAttribute('data-id');
+          input.value = '1';
+          minus.innerHTML = minus.dataset.html;
+          minus.setAttribute('aria-label', 'Зменшити кількість');
+        }
+      }
+    }
+  });
+}
+
+/* ============================================================
    Toasts
    ============================================================ */
 const toasts = $('[data-toasts]');
@@ -198,6 +268,11 @@ document.addEventListener('click', (e) => {
   const add = t.closest<HTMLElement>('[data-add]');
   if (add) {
     e.preventDefault();
+    // an "У кошику" button opens the cart instead of adding again
+    if (add.classList.contains('btn') && add.classList.contains('in-cart')) {
+      openDialog('cart');
+      return;
+    }
     const p: CP = JSON.parse(add.dataset.add!);
     const qtyInput = add.dataset.qtyFrom ? $<HTMLInputElement>(add.dataset.qtyFrom) : null;
     const q = Math.max(1, Number(qtyInput?.value || 1));
@@ -577,13 +652,16 @@ if ('IntersectionObserver' in window) {
    ============================================================ */
 function sync() {
   syncCounters();
+  syncAddButtons();
   if (dialogs.cart?.open) renderCart();
 }
 window.addEventListener('cart:change', sync);
+window.addEventListener('cart:sync', syncAddButtons);
 window.addEventListener('fav:change', () => {
   syncCounters();
   syncFavButtons();
 });
 syncCounters();
 syncFavButtons();
+syncAddButtons();
 if (location.hash === '#cart') openDialog('cart');

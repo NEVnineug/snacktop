@@ -40,6 +40,10 @@ export const cart = {
     persist(CART_KEY, this.items);
     window.dispatchEvent(new CustomEvent('cart:change'));
   },
+  /** quantity of a product in the cart (0 when absent) */
+  qty(id: number) {
+    return this.items.find((i) => i.id === id)?.q ?? 0;
+  },
   add(p: CP, q = 1) {
     const it = this.items.find((i) => i.id === p.id);
     if (it) it.q = Math.min(99, it.q + q);

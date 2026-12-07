@@ -295,6 +295,93 @@ p {
 .btn--dark:hover {
   --btn-bg: var(--navy-700);
 }
+
+/* ---------- add-to-cart buttons that already have the item ---------- */
+.btn.in-cart,
+.btn.in-cart:hover {
+  --btn-bg: var(--green-600);
+  --btn-fg: #fff;
+  box-shadow: 0 6px 16px -8px rgb(19 115 63 / 55%);
+}
+.btn.in-cart:hover {
+  --btn-bg: #0f6034;
+}
+.btn.in-cart span {
+  white-space: nowrap;
+}
+/* icon-only add buttons: green with the quantity as a badge */
+[data-add].in-cart:not(.btn) {
+  position: relative;
+  background: var(--green-600);
+  color: #fff;
+}
+[data-add][data-in-cart]:not(.btn)::after {
+  content: attr(data-in-cart);
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 10px;
+  border: 2px solid var(--card);
+  background: var(--ink);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 15px;
+  text-align: center;
+}
+
+/* product page: the quantity field edits the cart line once the item is added */
+.qty--lg[data-id] {
+  background: var(--green-100);
+  border-color: rgb(19 115 63 / 25%);
+}
+.qty--lg[data-id] button,
+.qty--lg[data-id] input {
+  color: var(--green-600);
+}
+
+/* product card: quantity stepper that replaces the add button */
+.pcard__qty {
+  position: relative;
+  z-index: 1; /* above the card's stretched link */
+  flex: none;
+}
+.pcard__qty .qty {
+  height: 44px;
+  background: var(--green-100);
+  border-color: rgb(19 115 63 / 25%);
+}
+.pcard__qty .qty button {
+  width: 40px;
+  height: 42px;
+  color: var(--green-600);
+}
+.pcard__qty .qty button:hover {
+  background: rgb(19 115 63 / 12%);
+}
+.pcard__qty .qty input {
+  width: 28px;
+  color: var(--green-600);
+}
+@media (max-width: 600px) {
+  .pcard__buy:has(.pcard__qty:not([hidden])) {
+    flex-wrap: wrap;
+  }
+  .pcard__qty {
+    flex: 1 1 100%;
+  }
+  .pcard__qty .qty {
+    width: 100%;
+    height: 40px;
+    justify-content: space-between;
+  }
+  .pcard__qty .qty button {
+    height: 38px;
+  }
+}
 .btn--ghost {
   --btn-bg: transparent;
   --btn-fg: var(--ink);

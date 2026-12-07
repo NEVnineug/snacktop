@@ -49,6 +49,8 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
         </li>`;
       })
       .join('');
+    // let the global script mark items that are already in the cart
+    window.dispatchEvent(new Event('cart:sync'));
   }
   all.addEventListener('click', () => {
     fav.items.filter((i) => i.a === 'in_stock').forEach((p) => !cart.has(p.id) && cart.add(p));
@@ -144,8 +146,10 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
     background: var(--amber-500);
     color: var(--ink);
   }
-  .fav-grid :global(.fcard__add.is-added) {
+  .fav-grid :global(.fcard__add.is-added),
+  .fav-grid :global(.fcard__add.in-cart) {
     background: var(--green-600);
+    color: #fff;
   }
   .fav-empty {
     display: grid;
