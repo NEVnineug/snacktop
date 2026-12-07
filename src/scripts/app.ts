@@ -133,7 +133,6 @@ function renderCart() {
               <a class="ci__title" href="${i.u}">${esc(i.t)}</a>
               <div class="ci__meta">${money(i.p)}${i.w ? ` · ${esc(i.w)}` : ''}</div>
             </div>
-            <button type="button" class="ci__rm" data-remove="${i.id}" aria-label="Видалити ${esc(i.t)}">${ICON.trash}</button>
           </div>
           <div class="ci__bottom">
             ${stepper(i.id, i.q)}

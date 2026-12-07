@@ -137,12 +137,11 @@ export const ICON = {
 /** Stepper markup used in cart drawer & checkout. */
 export const stepper = (id: number, q: number) => `
   <div class="qty" data-qty data-id="${id}">
-    <button type="button" data-step="-1" aria-label="Зменшити кількість">${q <= 1 ? ICON.trash : ICON.minus}</button>
+    <button type="button" data-step="-1" aria-label="${q <= 1 ? 'Видалити з кошика' : 'Зменшити кількість'}">${q <= 1 ? ICON.trash : ICON.minus}</button>
     <input type="number" inputmode="numeric" min="1" max="99" value="${q}" aria-label="Кількість" />
     <button type="button" data-step="1" aria-label="Збільшити кількість">${ICON.plus}</button>
   </div>`;
 
-/** Normalize UA phone → +380XXXXXXXXX, or null when invalid. */
 /** Extract the 9-digit Ukrainian national number from any typed/pasted form. */
 function nationalDigits(v: string): string {
   let d = v.replace(/\D/g, '');
@@ -154,6 +153,7 @@ function nationalDigits(v: string): string {
   return d.slice(0, 9);
 }
 
+/** Normalize UA phone → +380XXXXXXXXX, or null when invalid. */
 export function normalizePhone(v: string): string | null {
   const d = nationalDigits(v);
   return d.length === 9 ? `+380${d}` : null;
