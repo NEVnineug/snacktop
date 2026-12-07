@@ -1,0 +1,25 @@
+{
+  "name": "snacktop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Snack Top — інтернет-магазин закусок до пива (redesign)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "data": "python3 scripts/normalize.py",
+    "data:images": "python3 scripts/normalize.py --images"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/unbounded": "^5.3.1",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}

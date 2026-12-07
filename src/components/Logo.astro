@@ -1,0 +1,85 @@
+---
+interface Props {
+  variant?: 'dark' | 'light';
+  compact?: boolean;
+}
+const { variant = 'dark', compact = false } = Astro.props;
+---
+
+<span class:list={['logo', `logo--${variant}`, { 'logo--compact': compact }]}>
+  <span class="logo__mark">
+    <img src="/brand/logo-mark-white-400.png" alt="" width="159" height="150" />
+  </span>
+  <span class="logo__txt">
+    <span class="logo__name">Snack Top</span>
+    <span class="logo__sub">закуски до пива</span>
+  </span>
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo__mark {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--navy-700);
+    display: grid;
+    place-items: center;
+    flex: none;
+    transition: transform 0.4s var(--ease-out);
+  }
+  .logo:hover .logo__mark {
+    transform: rotate(-8deg);
+  }
+  .logo--light .logo__mark {
+    background: var(--teal-500);
+  }
+  .logo__mark img {
+    width: 84%;
+    height: auto;
+  }
+  .logo__txt {
+    display: grid;
+    line-height: 1.05;
+  }
+  .logo__name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 19px;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .logo--light .logo__name {
+    color: #fff;
+  }
+  .logo__sub {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .logo--light .logo__sub {
+    color: #9fb2bd;
+  }
+  @media (max-width: 1240px) {
+    .logo__sub {
+      display: none;
+    }
+  }
+  @media (max-width: 899px) {
+    .logo__mark {
+      width: 42px;
+      height: 42px;
+    }
+    .logo__name {
+      font-size: 17px;
+    }
+  }
+  .logo--compact .logo__txt {
+    display: none;
+  }
+</style>

@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import CatalogView from '../components/CatalogView.astro';
+import { products, stats } from '../lib/catalog';
+---
+
+<Base
+  title="Каталог закусок до пива"
+  description={`Повний каталог Snack Top: ${stats.products} закусок до пива — м’ясо, джерки, кальмар, риба, сир, горіхи, чипси та бокси. Фільтри за ціною, вагою та наявністю.`}
+>
+  <CatalogView
+    title="Каталог"
+    intro="Усі закуски в одному місці. Фільтруйте за категорією, ціною, вагою — або шукайте за назвою."
+    products={products}
+    crumbs={[{ label: 'Каталог' }]}
+    catFilter
+    search
+  />
+</Base>

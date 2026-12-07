@@ -1,0 +1,780 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { site, paymentMethods, deliveryMethods } from '../lib/site';
+const demo = !site.formEndpoint;
+---
+
+<Base title="Оформлення замовлення" noindex>
+  <div class="container">
+    <Breadcrumbs items={[{ label: 'Оформлення замовлення' }]} />
+
+    <div class="co-head">
+      <h1>Оформлення замовлення</h1>
+      <ol class="co-steps" role="list" aria-label="Етапи">
+        <li class="is-done"><Icon name="bag" size={18} />Кошик</li>
+        <li class="is-current"><Icon name="user" size={18} />Дані та доставка</li>
+        <li><Icon name="check" size={18} />Готово</li>
+      </ol>
+    </div>
+
+    {
+      demo && (
+        <p class="co-demo">
+          <Icon name="info" size={18} />
+          Демо-режим: форму ще не підключено до обробки замовлень. Вкажіть адресу обробника в <code>PUBLIC_FORM_ENDPOINT</code>.
+        </p>
+      )
+    }
+
+    <!-- empty -->
+    <div class="co-empty" data-co-empty hidden>
+      <div class="co-empty__ico"><Icon name="bag" size={36} /></div>
+      <h2>У кошику поки порожньо</h2>
+      <p class="muted">Додайте закуски, і повертайтесь — оформлення займе хвилину.</p>
+      <div class="co-empty__actions">
+        <a href="/catalog/" class="btn btn--primary btn--lg">До каталогу</a>
+        <a href="/sety/" class="btn btn--ghost btn--lg">Обрати бокс</a>
+      </div>
+    </div>
+
+    <!-- success -->
+    <div class="co-done" data-co-done hidden>
+      <div class="co-done__ico"><Icon name="check" size={40} /></div>
+      <h2>Дякуємо! Замовлення прийнято</h2>
+      <p>Номер заявки <strong data-co-number></strong>. Менеджер зв’яжеться з вами, щоб підтвердити замовлення. Відправляємо протягом {site.shipDays}.</p>
+      <div class="co-done__sum" data-co-done-sum></div>
+      <a href="/" class="btn btn--dark btn--lg">На головну</a>
+    </div>
+
+    <form class="co" data-form="checkout" novalidate data-co-form hidden>
+      <div class="co__main">
+        <!-- contacts -->
+        <section class="co-card" aria-labelledby="co-c">
+          <h2 id="co-c"><span class="co-n">1</span>Контактні дані</h2>
+          <div class="co-grid">
+            <label class="field">
+              <span>Ім’я *</span>
+              <input class="input" name="firstName" autocomplete="given-name" required />
+              <span class="field-error" hidden>Вкажіть ім’я</span>
+            </label>
+            <label class="field">
+              <span>Прізвище *</span>
+              <input class="input" name="lastName" autocomplete="family-name" required />
+              <span class="field-error" hidden>Вкажіть прізвище</span>
+            </label>
+            <label class="field">
+              <span>Телефон *</span>
+              <input class="input" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380 __ ___ __ __" required data-phone />
+              <span class="field-error" hidden>Вкажіть коректний номер</span>
+            </label>
+            <label class="field">
+              <span>Email <small class="muted">(необов’язково)</small></span>
+              <input class="input" name="email" type="email" autocomplete="email" placeholder="для чека та статусу" />
+              <span class="field-error" hidden>Перевірте email</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- delivery -->
+        <section class="co-card" aria-labelledby="co-d">
+          <h2 id="co-d"><span class="co-n">2</span>Доставка</h2>
+          <div class="opts" role="radiogroup" aria-labelledby="co-d">
+            {
+              deliveryMethods.map((m, i) => (
+                <label class="opt">
+                  <input type="radio" name="delivery" value={m.id} checked={i === 0} />
+                  <span class="opt__box">
+                    <Icon name={m.icon as any} size={22} />
+                    <span>
+                      <strong>{m.title}</strong>
+                      <small>{m.note}</small>
+                    </span>
+                  </span>
+                </label>
+              ))
+            }
+          </div>
+
+          <div class="co-grid" data-del="np-branch np-locker np-courier">
+            <label class="field">
+              <span>Місто *</span>
+              <input class="input" name="city" autocomplete="address-level2" placeholder="Наприклад, Київ" data-req="np-branch np-locker np-courier" />
+              <span class="field-error" hidden>Вкажіть місто</span>
+            </label>
+            <label class="field" data-del="np-branch">
+              <span>Відділення *</span>
+              <input class="input" name="branch" placeholder="№ відділення або адреса" data-req="np-branch" />
+              <span class="field-error" hidden>Вкажіть відділення</span>
+            </label>
+            <label class="field" data-del="np-locker" hidden>
+              <span>Поштомат *</span>
+              <input class="input" name="locker" placeholder="№ поштомата" data-req="np-locker" />
+              <span class="field-error" hidden>Вкажіть поштомат</span>
+            </label>
+            <label class="field" data-del="np-courier" hidden>
+              <span>Адреса *</span>
+              <input class="input" name="address" autocomplete="street-address" placeholder="Вулиця, будинок, квартира" data-req="np-courier" />
+              <span class="field-error" hidden>Вкажіть адресу</span>
+            </label>
+          </div>
+
+          <div class="abroad" data-del="abroad" hidden>
+            <p class="abroad__lead"><Icon name="globe" size={20} /> Міжнародні замовлення відправляємо лише після повної передоплати, перевізником, якого обираєте ви.</p>
+            <ol>
+              <li>Оберіть перевізника, який доставляє посилки з України у вашу країну.</li>
+              <li>Нижче вкажіть дані <strong>перевізника в Україні</strong>: ПІБ отримувача, місто, номер відділення та телефон.</li>
+              <li>У коментарі вкажіть свої дані: ПІБ, телефон і місто призначення за кордоном.</li>
+            </ol>
+            <div class="co-grid">
+              <label class="field">
+                <span>Перевізник *</span>
+                <input class="input" name="carrier" placeholder="Назва служби доставки" data-req="abroad" />
+                <span class="field-error" hidden>Вкажіть перевізника</span>
+              </label>
+              <label class="field">
+                <span>Країна та місто призначення *</span>
+                <input class="input" name="destination" placeholder="Наприклад, Німеччина, Берлін" data-req="abroad" />
+                <span class="field-error" hidden>Вкажіть країну та місто</span>
+              </label>
+              <label class="field co-grid__wide">
+                <span>Дані перевізника в Україні *</span>
+                <input class="input" name="carrierAddress" placeholder="ПІБ отримувача, місто, № відділення, телефон" data-req="abroad" />
+                <span class="field-error" hidden>Вкажіть дані перевізника</span>
+              </label>
+            </div>
+            <p class="muted abroad__note">Відправки з понеділка по суботу протягом {site.shipDaysAbroad}. У разі затримок з боку перевізника терміни можуть змінюватися.</p>
+          </div>
+        </section>
+
+        <!-- payment -->
+        <section class="co-card" aria-labelledby="co-p">
+          <h2 id="co-p"><span class="co-n">3</span>Оплата</h2>
+          <div class="opts" role="radiogroup" aria-labelledby="co-p">
+            {
+              paymentMethods.map((m, i) => (
+                <label class="opt">
+                  <input type="radio" name="payment" value={m.id} checked={i === 0} />
+                  <span class="opt__box">
+                    <Icon name={m.icon as any} size={22} />
+                    <span>
+                      <strong>{m.title}</strong>
+                      <small>{m.note}</small>
+                    </span>
+                  </span>
+                </label>
+              ))
+            }
+          </div>
+          <p class="co-note" data-pay-note hidden></p>
+        </section>
+
+        <!-- comment -->
+        <section class="co-card" aria-labelledby="co-m">
+          <h2 id="co-m"><span class="co-n">4</span>Коментар</h2>
+          <label class="field">
+            <span class="visually-hidden">Коментар до замовлення</span>
+            <textarea class="textarea" name="comment" placeholder="Побажання до замовлення, зручний час для дзвінка…"></textarea>
+          </label>
+          <label class="check">
+            <input type="checkbox" name="callMe" checked />
+            <span>Зателефонуйте мені для підтвердження замовлення</span>
+          </label>
+        </section>
+      </div>
+
+      <!-- summary -->
+      <aside class="co__side">
+        <div class="co-sum">
+          <div class="co-sum__head">
+            <h2>Ваше замовлення</h2>
+            <button type="button" class="link" data-open="cart">Змінити</button>
+          </div>
+          <ul role="list" class="co-items" data-co-items></ul>
+          <dl class="co-totals">
+            <div><dt>Товари (<span data-co-count></span>)</dt><dd data-co-sub></dd></div>
+            <div data-co-disc-row hidden><dt>Оптова знижка <span data-co-disc-pct></span></dt><dd data-co-disc></dd></div>
+            <div><dt>Доставка</dt><dd class="muted">за тарифами перевізника</dd></div>
+            <div class="co-totals__total"><dt>До сплати</dt><dd data-co-total></dd></div>
+          </dl>
+          <div class="co-min" data-co-min hidden></div>
+          <button type="submit" class="btn btn--primary btn--lg btn--block" data-co-submit>
+            Підтвердити замовлення
+          </button>
+          <p class="co-legal">
+            Натискаючи кнопку, ви погоджуєтесь з <a href="/privacypolicy/">Угодою користувача</a> та обробкою персональних даних.
+          </p>
+        </div>
+        <ul role="list" class="co-trust">
+          <li><Icon name="shield" size={18} />Дані використовуються лише для доставки</li>
+          <li><Icon name="truck" size={18} />Відправка за {site.shipDays}</li>
+          <li><Icon name="phone" size={18} />Питання? <a href={site.phones[0].href}>{site.phones[0].display}</a></li>
+        </ul>
+      </aside>
+    </form>
+  </div>
+</Base>
+
+<script>
+  import { cart, money, imgUrl, esc, stepper, MIN_ORDER, tierFor, normalizePhone, submitForm } from '../scripts/store';
+
+  const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
+  const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
+  const form = $<HTMLFormElement>('[data-co-form]')!;
+  const empty = $('[data-co-empty]')!;
+  const done = $('[data-co-done]')!;
+  let finished = false;
+
+  const current = (name: string) => (form.elements.namedItem(name) as RadioNodeList).value;
+
+  function render() {
+    if (finished) return;
+    const n = cart.count();
+    empty.hidden = n > 0;
+    form.hidden = n === 0;
+    if (!n) return;
+    const sub = cart.total();
+    $('[data-co-items]')!.innerHTML = cart.items
+      .map(
+        (i) => `<li>
+          <a href="${i.u}" class="co-items__img"><img src="${imgUrl(i.i)}" alt="" width="56" height="68"></a>
+          <div>
+            <a href="${i.u}" class="co-items__t">${esc(i.t)}</a>
+            <div class="co-items__row">${stepper(i.id, i.q)}<strong>${money(i.p * i.q)}</strong></div>
+          </div>
+        </li>`,
+      )
+      .join('');
+    $('[data-co-count]')!.textContent = String(n);
+    $('[data-co-sub]')!.textContent = money(sub);
+
+    const wholesale = current('payment') === 'wholesale';
+    const tier = tierFor(sub);
+    const disc = wholesale && tier ? Math.round((sub * tier.discount) / 100) : 0;
+    $('[data-co-disc-row]')!.hidden = !disc;
+    $('[data-co-disc-pct]')!.textContent = tier ? `${tier.discount}%` : '';
+    $('[data-co-disc]')!.textContent = `−${money(disc)}`;
+    $('[data-co-total]')!.textContent = money(sub - disc);
+
+    const note = $('[data-pay-note]')!;
+    if (wholesale) {
+      note.hidden = false;
+      note.textContent = tier
+        ? `Ваша оптова знижка — ${tier.discount}%. Менеджер підтвердить остаточну суму та спосіб оплати.`
+        : `Оптові знижки діють від 10 000 грн. Зараз у кошику ${money(sub)} — додайте ще ${money(10000 - sub)}.`;
+    } else note.hidden = true;
+
+    const min = $('[data-co-min]')!;
+    const left = MIN_ORDER - sub;
+    min.hidden = left <= 0;
+    min.innerHTML = `Мінімальна сума замовлення — ${money(MIN_ORDER)}. Додайте ще <strong>${money(left)}</strong>. <a href="/catalog/">До каталогу</a>`;
+    $<HTMLButtonElement>('[data-co-submit]')!.disabled = left > 0;
+  }
+
+  function syncDelivery() {
+    const d = current('delivery');
+    $$('[data-del]').forEach((el) => (el.hidden = !el.dataset.del!.split(' ').includes(d)));
+  }
+
+  form.addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.name === 'delivery') syncDelivery();
+    if (t.name === 'payment') render();
+  });
+  form.addEventListener('input', (e) => {
+    const t = e.target as HTMLInputElement;
+    t.removeAttribute('aria-invalid');
+    const err = t.parentElement?.querySelector<HTMLElement>('.field-error');
+    if (err) err.hidden = true;
+  });
+
+  function validate() {
+    const d = current('delivery');
+    let first: HTMLInputElement | null = null;
+    const fail = (el: HTMLInputElement) => {
+      el.setAttribute('aria-invalid', 'true');
+      const err = el.parentElement?.querySelector<HTMLElement>('.field-error');
+      if (err) err.hidden = false;
+      first ??= el;
+    };
+    $$<HTMLInputElement>('input[required]', form).forEach((el) => {
+      if (!el.value.trim()) fail(el);
+    });
+    $$<HTMLInputElement>('[data-req]', form).forEach((el) => {
+      if (el.dataset.req!.split(' ').includes(d) && !el.value.trim()) fail(el);
+    });
+    const phone = $<HTMLInputElement>('[name="phone"]', form)!;
+    if (phone.value && !normalizePhone(phone.value)) fail(phone);
+    const email = $<HTMLInputElement>('[name="email"]', form)!;
+    if (email.value && !/^\S+@\S+\.\S+$/.test(email.value)) fail(email);
+    if (first) (first as HTMLInputElement).focus();
+    return !first;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (cart.total() < MIN_ORDER || !validate()) return;
+    const btn = $<HTMLButtonElement>('[data-co-submit]')!;
+    btn.disabled = true;
+    btn.textContent = 'Надсилаємо…';
+    const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+    const number = 'ST-' + Date.now().toString().slice(-6);
+    const sub = cart.total();
+    const tier = tierFor(sub);
+    const discountPercent = data.payment === 'wholesale' && tier ? tier.discount : 0;
+    const discount = Math.round((sub * discountPercent) / 100);
+    // only the fields of the chosen delivery method are visible/enabled
+    const deliveryFields = ['city', 'branch', 'locker', 'address', 'destination', 'carrier', 'carrierAddress'];
+    const delivery: Record<string, string> = { method: data.delivery };
+    deliveryFields.forEach((k) => {
+      const el = form.elements.namedItem(k) as HTMLInputElement | null;
+      if (el && !el.disabled && el.closest('[hidden]') === null && data[k]) delivery[k] = data[k];
+    });
+    const order = {
+      number,
+      customer: {
+        firstName: data.firstName,
+        lastName: data.lastName,
+        phone: normalizePhone(data.phone),
+        email: data.email || '',
+      },
+      delivery,
+      payment: data.payment,
+      comment: data.comment || '',
+      callMe: data.callMe === 'on',
+      items: cart.items.map((i) => ({ id: i.id, title: i.t, price: i.p, qty: i.q, sum: i.p * i.q })),
+      subtotal: sub,
+      discountPercent,
+      discount,
+      total: sub - discount,
+    };
+    const ok = await submitForm('order', order);
+    btn.disabled = false;
+    btn.textContent = 'Підтвердити замовлення';
+    if (!ok) {
+      alert('Не вдалося надіслати замовлення. Будь ласка, зателефонуйте нам.');
+      return;
+    }
+    finished = true;
+    $('[data-co-number]')!.textContent = number;
+    $('[data-co-done-sum]')!.innerHTML = `
+      <ul role="list">${order.items.map((i) => `<li><span>${esc(i.title)} × ${i.qty}</span><strong>${money(i.sum)}</strong></li>`).join('')}</ul>
+      ${discount ? `<p><span>Оптова знижка ${discountPercent}%</span><strong>−${money(discount)}</strong></p>` : ''}<p><span>Разом</span><strong>${money(order.total)}</strong></p>`;
+    form.hidden = true;
+    done.hidden = false;
+    document.querySelectorAll('.co-steps li').forEach((li) => {
+      li.classList.remove('is-current');
+      li.classList.add('is-done');
+    });
+    cart.clear();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  window.addEventListener('cart:change', render);
+  syncDelivery();
+  render();
+</script>
+
+<style>
+  .co-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 32px;
+    flex-wrap: wrap;
+    padding-block: 8px 24px;
+  }
+  .co-head h1 {
+    font-size: var(--fs-2xl);
+  }
+  .co-steps {
+    display: flex;
+    gap: 6px;
+  }
+  .co-steps li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--r-pill);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--paper-2);
+  }
+  .co-steps li.is-done {
+    color: var(--green-600);
+    background: var(--green-100);
+  }
+  .co-steps li.is-current {
+    color: #fff;
+    background: var(--ink);
+  }
+  .co-demo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: var(--r-md);
+    background: var(--amber-100);
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  .co-demo code {
+    font-size: 13px;
+    background: rgb(255 255 255 / 60%);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .co {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: clamp(20px, 3vw, 40px);
+    align-items: start;
+  }
+  .co__main {
+    display: grid;
+    gap: 16px;
+  }
+  .co-card {
+    padding: clamp(18px, 2.5vw, 28px);
+    border-radius: var(--r-xl);
+    background: var(--card);
+    border: 1px solid var(--line);
+    display: grid;
+    gap: 18px;
+  }
+  .co-card h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 20px;
+  }
+  .co-n {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--amber-500);
+    font-size: 15px;
+    flex: none;
+  }
+  .co-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .co-grid__wide {
+    grid-column: 1 / -1;
+  }
+  .opts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .opt {
+    position: relative;
+    cursor: pointer;
+  }
+  .opt input {
+    position: absolute;
+    opacity: 0;
+  }
+  .opt__box {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    height: 100%;
+    padding: 14px 16px;
+    border-radius: var(--r-lg);
+    border: 1.5px solid var(--line-2);
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  }
+  .opt__box :global(svg) {
+    flex: none;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+  .opt__box strong {
+    display: block;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+  .opt__box small {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 2px;
+    line-height: 1.35;
+  }
+  .opt:hover .opt__box {
+    border-color: var(--muted);
+  }
+  .opt input:checked + .opt__box {
+    border-color: var(--ink);
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+  .opt input:checked + .opt__box :global(svg) {
+    color: var(--amber-600);
+  }
+  .opt input:focus-visible + .opt__box {
+    box-shadow: var(--ring);
+  }
+  .abroad {
+    display: grid;
+    gap: 14px;
+    padding: 18px;
+    border-radius: var(--r-lg);
+    background: var(--teal-100);
+  }
+  .abroad__lead {
+    display: flex;
+    gap: 10px;
+    font-weight: 700;
+  }
+  .abroad__lead :global(svg) {
+    flex: none;
+    color: var(--teal-600);
+    margin-top: 2px;
+  }
+  .abroad ol {
+    padding-left: 1.2em;
+    display: grid;
+    gap: 4px;
+    font-size: 14.5px;
+  }
+  .abroad .input {
+    background: #fff;
+  }
+  .abroad__note {
+    font-size: 13px;
+  }
+  .co-note {
+    padding: 12px 14px;
+    border-radius: var(--r-md);
+    background: var(--teal-100);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .co__side {
+    position: sticky;
+    top: calc(var(--header-h) + 64px);
+    display: grid;
+    gap: 14px;
+  }
+  .co-sum {
+    padding: clamp(18px, 2.5vw, 26px);
+    border-radius: var(--r-xl);
+    background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-md);
+    display: grid;
+    gap: 16px;
+  }
+  .co-sum__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .co-sum__head h2 {
+    font-size: 20px;
+  }
+  .co-sum__head .link {
+    font-size: 14px;
+  }
+  .co-items {
+    display: grid;
+    gap: 12px;
+    max-height: 340px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .co-items :global(li) {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 12px;
+  }
+  .co-items :global(img) {
+    width: 56px;
+    height: 68px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: var(--photo);
+  }
+  .co-items :global(.co-items__t) {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .co-items :global(.co-items__row) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+  }
+  .co-items :global(.qty) {
+    height: 34px;
+  }
+  .co-items :global(.qty button) {
+    width: 32px;
+    height: 32px;
+  }
+  .co-totals {
+    display: grid;
+    gap: 8px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+  }
+  .co-totals > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .co-totals dd {
+    font-weight: 700;
+    text-align: right;
+  }
+  .co-totals dd.muted {
+    font-weight: 500;
+    font-size: 14px;
+  }
+  .co-totals [data-co-disc-row] dd {
+    color: var(--green-600);
+  }
+  .co-totals__total {
+    padding-top: 10px;
+    margin-top: 4px;
+    border-top: 1px dashed var(--line);
+    align-items: baseline;
+  }
+  .co-totals__total dt {
+    font-weight: 800;
+  }
+  .co-totals__total dd {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 600;
+  }
+  .co-min {
+    padding: 12px 14px;
+    border-radius: var(--r-md);
+    background: var(--amber-100);
+    font-size: 14px;
+  }
+  .co-min :global(a) {
+    font-weight: 800;
+    text-decoration: underline;
+  }
+  .co-legal {
+    font-size: 12.5px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .co-legal a {
+    text-decoration: underline;
+  }
+  .co-trust {
+    display: grid;
+    gap: 8px;
+    padding: 4px 8px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  .co-trust li {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .co-trust :global(svg) {
+    color: var(--teal-600);
+  }
+  .co-trust a {
+    font-weight: 800;
+  }
+
+  .co-empty,
+  .co-done {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 12px;
+    padding: clamp(40px, 6vw, 80px) 16px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .co-empty__ico,
+  .co-done__ico {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--card);
+    border: 1px dashed var(--line-2);
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .co-done__ico {
+    background: var(--green-100);
+    border: 0;
+    color: var(--green-600);
+  }
+  .co-empty h2,
+  .co-done h2 {
+    font-size: var(--fs-2xl);
+  }
+  .co-empty__actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 10px;
+  }
+  .co-done__sum {
+    width: 100%;
+    margin: 12px 0;
+    padding: 18px 20px;
+    border-radius: var(--r-lg);
+    background: var(--card);
+    border: 1px solid var(--line);
+    text-align: left;
+  }
+  .co-done__sum :global(li),
+  .co-done__sum :global(p) {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    font-size: 14.5px;
+  }
+  .co-done__sum :global(p) {
+    border-top: 1px solid var(--line);
+    margin-top: 6px;
+    padding-top: 12px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 1000px) {
+    .co {
+      grid-template-columns: 1fr;
+    }
+    .co__side {
+      position: static;
+    }
+  }
+  @media (max-width: 600px) {
+    .co-grid,
+    .opts {
+      grid-template-columns: 1fr;
+    }
+    .co-steps li:not(.is-current) {
+      display: none;
+    }
+  }
+</style>

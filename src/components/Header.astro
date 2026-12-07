@@ -1,0 +1,732 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { site, infoNav } from '../lib/site';
+import { categories, img, productsWord } from '../lib/catalog';
+
+const path = Astro.url.pathname;
+---
+
+<div class="topbar" role="region" aria-label="Доставка та інформація">
+  <div class="container topbar__in">
+    <p class="topbar__msg">
+      <Icon name="truck" size={18} />
+      <span>Відправка за {site.shipDays} · Нова пошта по Україні · <a href="/oplata-i-dostavka/#abroad">Доставка за кордон</a></span>
+    </p>
+    <nav aria-label="Інформація" class="topbar__nav">
+      {infoNav.map((l) => <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+  </div>
+</div>
+
+<header class="hdr" data-header>
+  <div class="container hdr__bar">
+    <button class="icon-btn hdr__burger" type="button" data-open="menu" aria-label="Відкрити меню" aria-controls="mobile-menu">
+      <Icon name="menu" />
+    </button>
+
+    <a href="/" class="hdr__logo">
+      <Logo />
+    </a>
+
+    <div class="hdr__catalog">
+      <button
+        class="btn btn--dark hdr__catbtn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mega"
+        data-mega-toggle
+      >
+        <span class="burger-ico" aria-hidden="true"><i></i><i></i><i></i></span>
+        Каталог
+      </button>
+    </div>
+
+    <form class="hdr__search" action="/catalog/" method="get" role="search" data-search>
+      <label for="q" class="visually-hidden">Пошук товарів</label>
+      <Icon name="search" size={20} class="hdr__search-ico" />
+      <input
+        id="q"
+        name="q"
+        type="search"
+        placeholder="Кальмар, джерки, фісташка…"
+        autocomplete="off"
+        enterkeyhint="search"
+        aria-autocomplete="list"
+        aria-controls="search-results"
+        aria-expanded="false"
+        role="combobox"
+      />
+      <kbd class="hdr__kbd" aria-hidden="true">/</kbd>
+      <button type="button" class="hdr__search-close icon-btn" data-search-close aria-label="Закрити пошук">
+        <Icon name="close" size={20} />
+      </button>
+      <div class="sr" id="search-results" role="listbox" hidden></div>
+    </form>
+
+    <div class="hdr__phone">
+      <button type="button" class="hdr__phone-btn" aria-expanded="false" data-phone-toggle aria-controls="phone-pop">
+        <Icon name="phone" size={20} />
+        <span>
+          <strong>{site.phones[0].display}</strong>
+          <small>Зв’язатися з нами</small>
+        </span>
+        <Icon name="chevron-down" size={16} />
+      </button>
+      <div class="hdr__phone-pop" id="phone-pop" hidden>
+        {
+          site.phones.map((p) => (
+            <a href={p.href} class="hdr__phone-line">
+              <Icon name="phone" size={18} />
+              {p.display}
+            </a>
+          ))
+        }
+        <button type="button" class="btn btn--primary btn--sm btn--block" data-open="callback">
+          <Icon name="phone-call" />
+          Передзвоніть мені
+        </button>
+        <p class="muted">{site.shipWeekdays}</p>
+      </div>
+    </div>
+
+    <div class="hdr__actions">
+      <button class="icon-btn hdr__search-btn" type="button" data-search-open aria-label="Пошук">
+        <Icon name="search" />
+      </button>
+      <a href="/favorites/" class="icon-btn hdr__fav" aria-label="Обране">
+        <Icon name="heart" />
+        <span class="dot" data-fav-count hidden>0</span>
+      </a>
+      <button class="hdr__cart" type="button" data-open="cart" aria-label="Кошик" aria-controls="cart-drawer">
+        <span class="hdr__cart-ico">
+          <Icon name="bag" />
+          <span class="dot" data-cart-count hidden>0</span>
+        </span>
+        <span class="hdr__cart-sum" data-cart-total>Кошик</span>
+      </button>
+    </div>
+  </div>
+
+  <nav class="catnav" aria-label="Категорії">
+    <div class="container">
+      <ul role="list" class="catnav__list">
+        {
+          categories.map((c) => (
+            <li>
+              <a href={`/${c.slug}/`} aria-current={path.startsWith(`/${c.slug}/`) ? 'page' : undefined}>
+                {c.name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </nav>
+
+  <div class="mega" id="mega" hidden data-mega>
+    <div class="container mega__in">
+      <ul role="list" class="mega__grid">
+        {
+          categories.map((c) => (
+            <li>
+              <a href={`/${c.slug}/`} class="mega__item">
+                <img src={img(c.cover)} alt="" width="56" height="56" loading="lazy" />
+                <span>
+                  <strong>{c.name}</strong>
+                  <small>{productsWord(c.count)}</small>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a href="/sety/" class="mega__promo">
+        <img src={img('dehustatsiinyi-boks-1.3-kh-1', 960)} alt="" loading="lazy" width="480" height="583" />
+        <span class="mega__promo-txt">
+          <span class="badge badge--hit">Хіт</span>
+          <strong>Не знаєте, що обрати?</strong>
+          <span>Дегустаційні бокси — по 100 г кожного смаку</span>
+          <span class="link">Обрати бокс <Icon name="arrow-right" /></span>
+        </span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .topbar {
+    background: var(--navy-900);
+    color: #c9d6dd;
+    font-size: 13px;
+  }
+  .topbar__in {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 38px;
+  }
+  .topbar__msg {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .topbar__msg :global(svg) {
+    color: var(--amber-500);
+    flex: none;
+  }
+  .topbar__msg a {
+    color: #fff;
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 35%);
+    text-underline-offset: 3px;
+  }
+  .topbar__nav {
+    display: flex;
+    gap: 22px;
+  }
+  .topbar__nav a {
+    color: #c9d6dd;
+    transition: color 0.2s;
+  }
+  .topbar__nav a:hover,
+  .topbar__nav a[aria-current] {
+    color: #fff;
+  }
+  @media (max-width: 1100px) {
+    .topbar__nav {
+      display: none;
+    }
+  }
+  @media (max-width: 899px) {
+    .topbar {
+      display: none;
+    }
+  }
+
+  .hdr {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgb(247 243 236 / 96%);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .hdr.is-stuck {
+    border-color: var(--line);
+    box-shadow: 0 8px 24px -18px rgb(21 33 43 / 35%);
+  }
+  .hdr__bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: var(--header-h);
+  }
+  .hdr__burger {
+    display: none;
+    margin-left: -8px;
+  }
+  .hdr__logo {
+    flex: none;
+  }
+  .hdr__catbtn {
+    gap: 12px;
+    padding: 0 20px 0 18px;
+  }
+  .burger-ico {
+    display: grid;
+    gap: 3.5px;
+    width: 16px;
+  }
+  .burger-ico i {
+    display: block;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 0.25s var(--ease), opacity 0.2s;
+  }
+  .burger-ico i:nth-child(3) {
+    width: 70%;
+  }
+  [aria-expanded='true'] .burger-ico i:nth-child(1) {
+    transform: translateY(5.5px) rotate(45deg);
+  }
+  [aria-expanded='true'] .burger-ico i:nth-child(2) {
+    opacity: 0;
+  }
+  [aria-expanded='true'] .burger-ico i:nth-child(3) {
+    width: 100%;
+    transform: translateY(-5.5px) rotate(-45deg);
+  }
+
+  /* search */
+  .hdr__search {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+  .hdr__search input {
+    width: 100%;
+    height: 48px;
+    padding: 0 44px 0 46px;
+    border-radius: var(--r-pill);
+    border: 1.5px solid var(--line-2);
+    background: var(--card);
+    font-size: 15px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .hdr__search input:hover {
+    border-color: var(--muted);
+  }
+  .hdr__search input:focus {
+    outline: none;
+    border-color: var(--amber-600);
+    box-shadow: var(--ring);
+  }
+  .hdr__search input::-webkit-search-cancel-button {
+    display: none;
+  }
+  :global(.hdr__search-ico) {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .hdr__kbd {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid var(--line-2);
+    color: var(--muted);
+    font: 600 12px var(--font-body);
+  }
+  .hdr__search input:focus ~ .hdr__kbd {
+    display: none;
+  }
+  .hdr__search-close {
+    display: none;
+  }
+
+  .sr {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 8px);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-lg);
+    padding: 8px;
+    max-height: min(70vh, 560px);
+    overflow: auto;
+    z-index: 5;
+  }
+
+  /* phone */
+  .hdr__phone {
+    position: relative;
+  }
+  .hdr__phone-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    border-radius: var(--r-md);
+    text-align: left;
+    line-height: 1.2;
+  }
+  .hdr__phone-btn:hover {
+    background: var(--paper-2);
+  }
+  .hdr__phone-btn > :global(svg:first-child) {
+    color: var(--teal-600);
+  }
+  .hdr__phone-btn strong {
+    display: block;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .hdr__phone-btn small {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .hdr__phone-pop {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    width: 260px;
+    padding: 12px;
+    display: grid;
+    gap: 6px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-lg);
+    z-index: 5;
+  }
+  .hdr__phone-pop .muted {
+    font-size: 12px;
+    text-align: center;
+  }
+  .hdr__phone-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--r-sm);
+    font-weight: 700;
+    font-size: 17px;
+  }
+  .hdr__phone-line:hover {
+    background: var(--paper);
+  }
+  .hdr__phone-line :global(svg) {
+    color: var(--teal-600);
+  }
+
+  /* actions */
+  .hdr__actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .hdr__search-btn {
+    display: none;
+  }
+  .dot {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--red-500);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    border: 2px solid var(--paper);
+  }
+  .hdr__cart {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 48px;
+    padding: 0 18px 0 12px;
+    border-radius: var(--r-pill);
+    background: var(--amber-500);
+    font-weight: 800;
+    transition: background 0.2s, transform 0.15s;
+    margin-left: 4px;
+  }
+  .hdr__cart:hover {
+    background: #f7b03f;
+  }
+  .hdr__cart.bump {
+    animation: bump 0.45s var(--ease-out);
+  }
+  @keyframes bump {
+    40% {
+      transform: scale(1.08);
+    }
+  }
+  .hdr__cart-ico {
+    position: relative;
+    display: grid;
+  }
+  .hdr__cart-ico .dot {
+    top: -8px;
+    right: -10px;
+    border-color: var(--amber-500);
+    background: var(--ink);
+  }
+  .hdr__cart-sum {
+    white-space: nowrap;
+    font-size: 15px;
+  }
+
+  /* category strip */
+  .catnav {
+    border-top: 1px solid var(--line);
+    transition: margin-top 0.3s var(--ease), opacity 0.2s;
+  }
+  .catnav__list {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -10px;
+  }
+  .catnav__list::-webkit-scrollbar {
+    display: none;
+  }
+  @media (min-width: 1361px) {
+    .catnav__list {
+      justify-content: space-between;
+    }
+  }
+  @media (max-width: 1360px) {
+    .catnav .catnav__list a {
+      padding-inline: 8px;
+      font-size: 13.5px;
+    }
+  }
+  @media (max-width: 1240px) {
+    .catnav__list {
+      mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+    }
+  }
+  .catnav a {
+    display: block;
+    padding: 11px 10px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--ink-2);
+    position: relative;
+    transition: color 0.2s;
+  }
+  .catnav a::after {
+    content: '';
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 0;
+    height: 2px;
+    background: var(--amber-500);
+    border-radius: 2px;
+    transform: scaleX(0);
+    transition: transform 0.25s var(--ease);
+  }
+  .catnav a:hover,
+  .catnav a[aria-current] {
+    color: var(--ink);
+  }
+  .catnav a:hover::after,
+  .catnav a[aria-current]::after {
+    transform: none;
+  }
+  .hdr.is-compact .catnav {
+    margin-top: -45px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .hdr.is-compact {
+    overflow: clip;
+  }
+  .hdr.is-compact:has(.mega:not([hidden])),
+  .hdr.is-compact:has(.sr:not([hidden])),
+  .hdr.is-compact:has(.hdr__phone-pop:not([hidden])) {
+    overflow: visible;
+  }
+
+  /* mega */
+  .mega {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    box-shadow: var(--shadow-lg);
+    animation: drop 0.25s var(--ease-out);
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+  .mega__in {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 32px;
+    padding-block: 28px;
+  }
+  .mega__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px 12px;
+    align-content: start;
+  }
+  .mega__item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px;
+    border-radius: var(--r-md);
+    transition: background 0.2s;
+  }
+  .mega__item:hover {
+    background: var(--paper);
+  }
+  .mega__item img {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--photo);
+    flex: none;
+  }
+  .mega__item strong {
+    display: block;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+  .mega__item small {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .mega__promo {
+    position: relative;
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    background: var(--photo);
+    color: #fff;
+    min-height: 300px;
+    display: flex;
+    align-items: flex-end;
+  }
+  .mega__promo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.75;
+    transition: transform 0.6s var(--ease-out);
+  }
+  .mega__promo:hover img {
+    transform: scale(1.05);
+  }
+  .mega__promo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 30%, rgb(11 31 44 / 92%));
+  }
+  .mega__promo-txt {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    padding: 22px;
+  }
+  .mega__promo-txt strong {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .mega__promo-txt > span:not(.badge, .link) {
+    color: #d7e1e6;
+    font-size: 14px;
+  }
+  .mega__promo .link {
+    color: #fff;
+    margin-top: 6px;
+  }
+
+  @media (max-width: 1240px) {
+    .hdr__phone-btn small,
+    .hdr__phone-btn > :global(svg:last-child) {
+      display: none;
+    }
+  }
+  @media (max-width: 1100px) {
+    .hdr__phone {
+      display: none;
+    }
+    .mega__in {
+      grid-template-columns: 1fr;
+    }
+    .mega__promo {
+      display: none;
+    }
+  }
+  @media (max-width: 899px) {
+    :root {
+      --header-h: 64px;
+    }
+    .hdr {
+      background: rgb(247 243 236 / 97%);
+    }
+    .hdr__bar {
+      gap: 8px;
+    }
+    .hdr__burger,
+    .hdr__search-btn {
+      display: inline-grid;
+    }
+    .hdr__logo {
+      margin-right: auto;
+    }
+    .hdr__catalog,
+    .catnav,
+    .hdr__fav {
+      display: none;
+    }
+    .hdr__cart {
+      padding: 0 12px;
+      height: 44px;
+    }
+    .hdr__cart-sum {
+      display: none;
+    }
+    .hdr__search {
+      display: none;
+      position: absolute;
+      inset: 0;
+      padding: 8px var(--gutter);
+      background: var(--paper);
+      z-index: 3;
+      align-items: center;
+      gap: 8px;
+    }
+    .hdr__search.is-open {
+      display: flex;
+    }
+    :global(.hdr__search-ico) {
+      left: calc(var(--gutter) + 16px);
+    }
+    .hdr__search input {
+      flex: 1;
+    }
+    .hdr__kbd {
+      display: none;
+    }
+    .hdr__search-close {
+      display: inline-grid;
+      flex: none;
+    }
+    .sr {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: none;
+      border-radius: 0;
+      border: 0;
+      box-shadow: none;
+      padding: 8px var(--gutter) 100px;
+    }
+  }
+</style>

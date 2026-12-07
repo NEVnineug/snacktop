@@ -1,0 +1,63 @@
+---
+import { type Product, img, imgSize, srcset } from '../lib/catalog';
+
+interface Props {
+  product: Product;
+  index?: number;
+  sizes?: string;
+  eager?: boolean;
+  class?: string;
+  large?: boolean;
+}
+const { product, index = 0, sizes = '300px', eager = false, class: cls, large = false } = Astro.props;
+const base = product.images[index];
+const [w, h] = base ? imgSize(base, large ? 960 : 480) : [480, 600];
+---
+
+{
+  base ? (
+    <div class:list={['photo', cls]}>
+      <img
+        src={img(base, large ? 960 : 480)}
+        srcset={srcset(base)}
+        sizes={sizes}
+        width={w}
+        height={h}
+        alt={product.title}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchpriority={eager ? 'high' : 'auto'}
+      />
+    </div>
+  ) : (
+    <div class:list={['photo', 'photo--placeholder', cls]} role="img" aria-label={`${product.title} — фото незабаром`}>
+      <div class="ph">
+        <img src="/brand/logo-mark-white-400.png" alt="" width="159" height="150" loading="lazy" />
+        <span>Фото незабаром</span>
+      </div>
+    </div>
+  )
+}
+
+<style>
+  .ph {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 20px;
+    text-align: center;
+  }
+  .ph img {
+    width: 42%;
+    max-width: 120px;
+    height: auto;
+    opacity: 0.22;
+  }
+  .ph span {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+</style>

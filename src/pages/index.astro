@@ -1,0 +1,1332 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ProductRail from '../components/ProductRail.astro';
+import {
+  plural,
+  categories,
+  homeHits,
+  homeNew,
+  getProduct,
+  img,
+  imgSize,
+  productsWord,
+  formatPrice,
+  stats,
+  allProductReviews,
+  formatDate,
+  productUrl,
+  toClient,
+  sortForShelf,
+  inCategory,
+} from '../lib/catalog';
+import { site, faq, wholesaleTiers } from '../lib/site';
+
+const heroMain = getProduct('dehustatsiinyi-boks-1.3-kh')!;
+const heroA = getProduct('fistashka-ssha-200h')!;
+const heroB = getProduct('svynyna-chipsy-500h')!;
+
+const boxes = sortForShelf(inCategory('sety'));
+const boxItems = heroMain.description.blocks.find((b) => b.type === 'list')?.items ?? [];
+const boxPrices = boxes.map((b) => b.price);
+
+const [featA, featB, ...restCats] = categories;
+
+// best recent 5★ reviews, one per author so the shelf feels varied
+const seen = new Set<string>();
+const reviews = allProductReviews
+  .filter((r) => r.rating === 5 && r.text.length > 40)
+  .filter((r) => {
+    const key = r.name.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  })
+  .slice(0, 10);
+
+const ratingStr = stats.avgRating.toFixed(1).replace('.', ',');
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+
+<Base
+  title="Snack Top — закуски до пива з доставкою по Україні"
+  description={`Інтернет-магазин закусок до пива: ${stats.products}+ позицій — в’ялене м’ясо, джерки, кальмар, риба, сир, горіхи та готові бокси. Відправка за ${site.shipDays} Новою поштою, доставка за кордон, опт зі знижкою до 10%.`}
+  jsonld={faqLd}
+  bare
+>
+  <!-- ======================= HERO ======================= -->
+  <section class="hero dark">
+    <div class="container hero__in">
+      <div class="hero__copy">
+        <p class="eyebrow">Інтернет-магазин закусок до пива</p>
+        <h1>До кожного келиху — <em>ідеальний смак</em></h1>
+        <p class="hero__lead">
+          Понад {Math.floor(stats.products / 10) * 10} снеків на будь-який смак: в’ялене м’ясо та джерки, кальмар, риба, сир, горіхи і
+          готові бокси для компанії. Відправляємо по Україні та за кордон.
+        </p>
+        <div class="hero__cta">
+          <a href="/sety/" class="btn btn--primary btn--lg">Обрати бокс <Icon name="arrow-right" /></a>
+          <a href="/catalog/" class="btn btn--ghost-light btn--lg">Весь каталог</a>
+        </div>
+        <ul role="list" class="hero__facts">
+          <li>
+            <strong>{stats.products}</strong>
+            <span>позицій у каталозі</span>
+          </li>
+          <li>
+            <strong>{ratingStr}<small>/5</small></strong>
+            <span>середня оцінка товарів</span>
+          </li>
+          <li>
+            <strong>{site.shipDays.replace(' робочі дні', '')}<small> дні</small></strong>
+            <span>до відправки замовлення</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="hero__art" aria-label="Популярні товари">
+        <a href={productUrl(heroMain)} class="hero__tile hero__tile--main photo">
+          <img
+            src={img(heroMain.images[0], 960)}
+            alt={heroMain.title}
+            width={imgSize(heroMain.images[0], 960)[0]}
+            height={imgSize(heroMain.images[0], 960)[1]}
+            fetchpriority="high"
+          />
+        </a>
+        <a href={productUrl(heroA)} class="hero__tile hero__tile--a photo">
+          <img src={img(heroA.images[0])} alt={heroA.title} width="480" height="640" />
+        </a>
+        <a href={productUrl(heroB)} class="hero__tile hero__tile--b photo">
+          <img src={img(heroB.images[0])} alt={heroB.title} width="480" height="583" />
+        </a>
+        <div class="hero__float">
+          <span class="badge badge--hit">Хіт</span>
+          <a href={productUrl(heroMain)} class="hero__float-title">Дегустаційний бокс</a>
+          <span class="hero__float-meta">{heroMain.positions} смаків по 100 г · {heroMain.weight.label}</span>
+          <div class="hero__float-buy">
+            <strong>{formatPrice(heroMain.price)} грн</strong>
+            <button class="btn btn--primary btn--sm" type="button" data-add={JSON.stringify(toClient(heroMain))}>
+              <Icon name="bag" /> У кошик
+            </button>
+          </div>
+        </div>
+        <div class="hero__rating">
+          <span class="stars" style={`--pct:${(stats.avgRating / 5) * 100}%`} aria-hidden="true"></span>
+          <span><strong>{stats.reviews}</strong> відгуків про товари</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= BENEFITS ======================= -->
+  <section class="perks" aria-label="Переваги">
+    <div class="container">
+      <ul role="list" class="perks__list">
+        <li>
+          <span class="perks__ico"><Icon name="clock" /></span>
+          <div><strong>Відправка за {site.shipDays}</strong><span>після підтвердження замовлення</span></div>
+        </li>
+        <li>
+          <span class="perks__ico"><Icon name="truck" /></span>
+          <div><strong>Нова пошта</strong><span>відділення, поштомат або кур’єр</span></div>
+        </li>
+        <li>
+          <span class="perks__ico"><Icon name="globe" /></span>
+          <div><strong>Доставка за кордон</strong><span>перевізником на ваш вибір</span></div>
+        </li>
+        <li>
+          <span class="perks__ico"><Icon name="percent" /></span>
+          <div><strong>Опт — знижка до 10%</strong><span>для замовлень від 10 000 грн</span></div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ======================= CATEGORIES ======================= -->
+  <section class="section" aria-labelledby="cats-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Каталог</p>
+          <h2 id="cats-title">Що будемо смакувати?</h2>
+        </div>
+        <a href="/catalog/" class="link">Усі {stats.products} товарів <Icon name="arrow-right" /></a>
+      </div>
+
+      <ul role="list" class="cats">
+        {
+          [featA, featB].map((c) => (
+            <li class="cats__item cats__item--feat reveal">
+              <a href={`/${c.slug}/`} class="cat photo">
+                <img src={img(c.cover, 960)} alt="" width="960" height="1166" loading="lazy" />
+                <span class="cat__txt">
+                  <strong>{c.name}</strong>
+                  <span>{c.tagline}</span>
+                  <small>
+                    {productsWord(c.count)} · від {formatPrice(c.minPrice)} грн
+                  </small>
+                </span>
+                <span class="cat__go" aria-hidden="true">
+                  <Icon name="arrow-right" />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+        {
+          restCats.map((c) => (
+            <li class="cats__item reveal">
+              <a href={`/${c.slug}/`} class="cat photo">
+                <img src={img(c.cover)} alt="" width="480" height="583" loading="lazy" />
+                <span class="cat__txt">
+                  <strong>{c.name}</strong>
+                  <small>{productsWord(c.count)}</small>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ======================= HITS / NEW ======================= -->
+  <section class="section section--tight shelf" aria-labelledby="shelf-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Обирають найчастіше</p>
+          <h2 id="shelf-title">Хіти та новинки</h2>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Добірки" data-tabs>
+          <button role="tab" class="chip" aria-selected="true" aria-controls="tab-hits" type="button">
+            <Icon name="flame" size={18} />Хіти продажу
+          </button>
+          <button role="tab" class="chip" aria-selected="false" aria-controls="tab-new" type="button">
+            <Icon name="sparkle" size={18} />Новинки
+          </button>
+        </div>
+      </div>
+      <ProductRail products={homeHits} label="Хіти продажу" id="tab-hits" />
+      <ProductRail products={homeNew} label="Новинки" id="tab-new" hidden />
+    </div>
+  </section>
+
+  <!-- ======================= BOXES ======================= -->
+  <section class="boxes" aria-labelledby="boxes-title">
+    <div class="container">
+      <div class="boxes__card dark">
+        <div class="boxes__copy">
+          <p class="eyebrow">Бокси для компанії</p>
+          <h2 id="boxes-title">Важко обрати? Візьміть усе потроху</h2>
+          <p class="muted">
+            Готові набори закусок для вечірки, футболу чи на подарунок: від {formatPrice(Math.min(...boxPrices))} до {formatPrice(Math.max(...boxPrices))} грн.{' '}
+            {boxes.length} {plural(boxes.length, 'варіант', 'варіанти', 'варіантів')}: м’ясні, рибні, кальмарові, горіхові та мікси.
+          </p>
+
+          <div class="boxes__inside">
+            <p><strong>У дегустаційному боксі {heroMain.weight.label}:</strong></p>
+            <ul role="list">
+              {boxItems.map((i) => <li>{i.name}</li>)}
+            </ul>
+            <p class="muted">по 100 г кожного смаку</p>
+          </div>
+
+          <div class="boxes__cta">
+            <a href="/sety/" class="btn btn--primary btn--lg">Усі бокси <Icon name="arrow-right" /></a>
+            <a href={productUrl(heroMain)} class="link link--light">Дегустаційний бокс <Icon name="arrow-right" /></a>
+          </div>
+        </div>
+        <div class="boxes__grid">
+          {
+            boxes.slice(0, 4).map((b) => (
+              <a href={productUrl(b)} class="bx">
+                <span class="bx__img photo">
+                  <img src={img(b.images[0])} alt="" width="480" height="583" loading="lazy" />
+                </span>
+                <span class="bx__txt">
+                  <strong>{b.title.replace(/\s*\(?\d+([.,]\d+)?\s*кг\)?/i, '')}</strong>
+                  <small>
+                    {b.weight.label}
+                    {b.positions ? ` · ${b.positions} позицій` : ''}
+                  </small>
+                  <span>{formatPrice(b.price)} грн</span>
+                </span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= HOW IT WORKS ======================= -->
+  <section class="section" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Як замовити</p>
+          <h2 id="how-title">Від кошика до келиха — 4 кроки</h2>
+        </div>
+        <a href="/oplata-i-dostavka/" class="link">Оплата і доставка <Icon name="arrow-right" /></a>
+      </div>
+      <ol role="list" class="steps">
+        <li class="reveal">
+          <span class="steps__n">01</span>
+          <Icon name="bag" size={28} />
+          <h3>Зберіть кошик</h3>
+          <p>Оберіть закуски або готовий бокс. Мінімальне замовлення — {site.minOrder} грн.</p>
+        </li>
+        <li class="reveal">
+          <span class="steps__n">02</span>
+          <Icon name="card" size={28} />
+          <h3>Оформіть і оплатіть</h3>
+          <p>Карткою онлайн, за реквізитами IBAN або післяплатою при отриманні.</p>
+        </li>
+        <li class="reveal">
+          <span class="steps__n">03</span>
+          <Icon name="box" size={28} />
+          <h3>Ми збираємо і відправляємо</h3>
+          <p>Протягом {site.shipDays} після підтвердження замовлення.</p>
+        </li>
+        <li class="reveal">
+          <span class="steps__n">04</span>
+          <Icon name="beer" size={28} />
+          <h3>Отримуєте і смакуєте</h3>
+          <p>У відділенні, поштоматі Нової пошти або кур’єром до дверей.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ======================= WHOLESALE ======================= -->
+  <section class="whs" aria-labelledby="whs-title">
+    <div class="container">
+      <div class="whs__card">
+        <div class="whs__copy">
+          <p class="eyebrow">Для бізнесу та великих компаній</p>
+          <h2 id="whs-title">Оптовим покупцям: знижки до&nbsp;10% і&nbsp;відправки за&nbsp;кордон</h2>
+          <p>Замовляйте для бару, магазину чи корпоративу прямо на сайті — оберіть оплату «Оптовий покупець», і менеджер узгодить деталі.</p>
+          <a href="/optovym-pokuptsiam/" class="btn btn--dark btn--lg">Умови для опту <Icon name="arrow-right" /></a>
+        </div>
+        <ul role="list" class="whs__tiers">
+          {
+            wholesaleTiers.map((t) => (
+              <li>
+                <strong>−{t.discount}%</strong>
+                <span>
+                  {t.to ? `${formatPrice(t.from)} – ${formatPrice(t.to)} грн` : `від ${formatPrice(t.from)} грн`}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= REVIEWS ======================= -->
+  <section class="section" aria-labelledby="rev-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Відгуки</p>
+          <h2 id="rev-title">Що кажуть покупці</h2>
+          <p class="rev-sum">
+            <span class="stars" style={`--pct:${(stats.avgRating / 5) * 100}%`} aria-hidden="true"></span>
+            <strong>{ratingStr} з 5</strong> — середня оцінка за {stats.reviews} відгуками про товари
+          </p>
+        </div>
+        <a href="/store-reviews/" class="link">Відгуки про магазин <Icon name="arrow-right" /></a>
+      </div>
+      <div class="rev-rail" data-rail-wrap>
+        <ul role="list" class="rail">
+          {
+            reviews.map((r) => (
+              <li class="rev">
+                <span class="stars" role="img" style="--pct:100%" aria-label="5 з 5" />
+                <p class="rev__text">{r.text}</p>
+                <div class="rev__foot">
+                  <span class="rev__avatar" aria-hidden="true">
+                    {r.name.trim().charAt(0)}
+                  </span>
+                  <span>
+                    <strong>{r.name.split(' ').slice(0, 2).join(' ')}</strong>
+                    <small>{formatDate(r.date)}</small>
+                  </span>
+                </div>
+                <a href={productUrl(r.product)} class="rev__product">
+                  {r.product.images[0] && <img src={img(r.product.images[0])} alt="" width="40" height="48" loading="lazy" />}
+                  <span>{r.product.title}</span>
+                  <Icon name="chevron-right" size={16} />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= FAQ ======================= -->
+  <section class="section faq-sec" aria-labelledby="faq-title">
+    <div class="container faq">
+      <div class="faq__aside">
+        <p class="eyebrow">Питання та відповіді</p>
+        <h2 id="faq-title">Коротко про головне</h2>
+        <p class="muted">Не знайшли відповідь? Зателефонуйте — підкажемо.</p>
+        <div class="faq__contact">
+          {
+            site.phones.map((p) => (
+              <a href={p.href}>
+                <Icon name="phone" size={18} />
+                {p.display}
+              </a>
+            ))
+          }
+          <button type="button" class="btn btn--dark btn--block" data-open="callback">Передзвоніть мені</button>
+        </div>
+      </div>
+      <div class="acc">
+        {
+          faq.map((f, i) => (
+            <details open={i === 0}>
+              <summary>
+                {f.q}
+                <span class="plus">
+                  <Icon name="plus" />
+                </span>
+              </summary>
+              <div class="acc-body">
+                <p>{f.a}</p>
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= ABOUT (SEO) ======================= -->
+  <section class="section section--tight about-seo" aria-labelledby="about-title">
+    <div class="container">
+      <div class="about-seo__card">
+        <h2 id="about-title">Інтернет-магазин «Snack Top»</h2>
+        <div class="prose about-seo__text" data-collapsible>
+          <p>
+            <strong>Snack Top</strong> — це інтернет-магазин якісних закусок до пива, де ви знайдете великий вибір снеків на будь-який смак. Ми
+            пропонуємо свіжу, смачну та ретельно відібрану продукцію як для роздрібних покупців, так і для оптових клієнтів.
+          </p>
+          <p>
+            У нашому асортименті представлені популярні закуски до пива: сушена та в’ялена риба, морепродукти, м’ясні снеки, горіхи та готові
+            набори для компаній. Ми співпрацюємо лише з перевіреними постачальниками та приділяємо особливу увагу якості та свіжості продукції.
+          </p>
+          <p>
+            Snack Top — це зручний спосіб замовити улюблені снеки онлайн. Ми прагнемо зробити процес покупки максимально простим і швидким, щоб ви
+            могли насолоджуватися смачними закусками вдома, на відпочинку або в компанії друзів.
+          </p>
+          <h3>Наші переваги</h3>
+          <ul>
+            <li>широкий асортимент закусок до пива;</li>
+            <li>висока якість продукції;</li>
+            <li>вигідні ціни для роздрібних та оптових покупців;</li>
+            <li>зручне онлайн-замовлення;</li>
+            <li>швидка обробка та відправка замовлень.</li>
+          </ul>
+          <p><strong>Snack Top — топові закуски для чудового відпочинку.</strong></p>
+        </div>
+        <button type="button" class="btn btn--ghost btn--sm about-seo__more" data-expand aria-expanded="false">Читати повністю</button>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // tabs
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((tabs) => {
+    const btns = [...tabs.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    btns.forEach((b) =>
+      b.addEventListener('click', () => {
+        btns.forEach((x) => {
+          const on = x === b;
+          x.setAttribute('aria-selected', String(on));
+          document.getElementById(x.getAttribute('aria-controls')!)!.hidden = !on;
+        });
+      }),
+    );
+  });
+  // expand SEO text
+  document.querySelectorAll<HTMLButtonElement>('[data-expand]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const box = b.previousElementSibling as HTMLElement;
+      const open = box.classList.toggle('is-open');
+      b.setAttribute('aria-expanded', String(open));
+      b.textContent = open ? 'Згорнути' : 'Читати повністю';
+    }),
+  );
+</script>
+
+<style>
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(40px, 6vw, 88px) clamp(48px, 7vw, 104px);
+    background:
+      radial-gradient(60% 70% at 85% 30%, rgb(245 165 36 / 13%), transparent 70%),
+      radial-gradient(50% 60% at 10% 100%, rgb(107 170 174 / 18%), transparent 70%),
+      var(--navy-900);
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgb(255 255 255 / 5%) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(90deg, #000, transparent 60%);
+    pointer-events: none;
+  }
+  .hero__in {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+  }
+  .hero h1 {
+    font-size: var(--fs-hero);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    margin-top: 18px;
+    color: #fff;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--amber-500);
+    display: block;
+  }
+  .hero__lead {
+    font-size: var(--fs-lg);
+    color: #b9c8d0;
+    max-width: 52ch;
+    margin-top: 22px;
+  }
+  .hero__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .hero__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 40px;
+    margin-top: 44px;
+    padding-top: 28px;
+    border-top: 1px solid rgb(255 255 255 / 12%);
+  }
+  .hero__facts li {
+    display: grid;
+    gap: 2px;
+  }
+  .hero__facts strong {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .hero__facts small {
+    font-size: 0.55em;
+    color: #9fb2bd;
+    font-weight: 500;
+  }
+  .hero__facts span {
+    font-size: 14px;
+    color: #9fb2bd;
+  }
+
+  .hero__art {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 14px;
+    aspect-ratio: 1 / 1.02;
+  }
+  .hero__tile {
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 70%);
+    outline: 1px solid rgb(255 255 255 / 8%);
+    outline-offset: -1px;
+  }
+  .hero__tile img {
+    transition: transform 0.8s var(--ease-out);
+  }
+  .hero__tile:hover img {
+    transform: scale(1.04);
+  }
+  .hero__tile--main {
+    grid-row: 1 / 3;
+  }
+  .hero__float {
+    position: absolute;
+    left: -28px;
+    bottom: 28px;
+    width: min(300px, 62%);
+    display: grid;
+    gap: 6px;
+    justify-items: start;
+    padding: 16px 18px;
+    border-radius: var(--r-lg);
+    background: rgb(255 255 255 / 96%);
+    color: var(--ink);
+    box-shadow: var(--shadow-lg);
+    animation: float-in 0.9s 0.2s var(--ease-out) both;
+  }
+  @keyframes float-in {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+  }
+  .hero__float-title {
+    font-weight: 800;
+    font-size: 16px;
+    line-height: 1.2;
+  }
+  .hero__float-title:hover {
+    color: var(--navy-600);
+  }
+  .hero__float-meta {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .hero__float-buy {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    margin-top: 6px;
+  }
+  .hero__float-buy strong {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 20px;
+    white-space: nowrap;
+  }
+  .hero__rating {
+    position: absolute;
+    right: 14px;
+    top: -18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: var(--r-pill);
+    background: var(--navy-700);
+    border: 1px solid rgb(255 255 255 / 12%);
+    color: #dfe8ec;
+    font-size: 13px;
+    box-shadow: var(--shadow-md);
+    animation: float-in 0.9s 0.4s var(--ease-out) both;
+  }
+  .hero__rating strong {
+    color: #fff;
+  }
+
+  /* ---------- perks ---------- */
+  .perks {
+    position: relative;
+    z-index: 2;
+    margin-top: -40px;
+  }
+  .perks__list {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--card);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--line);
+    padding: 8px;
+  }
+  .perks__list li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px;
+  }
+  .perks__list li + li {
+    border-left: 1px solid var(--line);
+  }
+  .perks__ico {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: var(--teal-100);
+    color: var(--teal-600);
+  }
+  .perks__list strong {
+    display: block;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+  .perks__list span:not(.perks__ico) {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.4;
+    margin-top: 2px;
+  }
+
+  /* ---------- categories ---------- */
+  .cats {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 14px;
+  }
+  .cats__item {
+    grid-column: span 1;
+  }
+  .cats__item--feat {
+    grid-column: span 3;
+  }
+  .cat {
+    position: relative;
+    display: block;
+    height: 100%;
+    aspect-ratio: 1 / 1.08;
+    border-radius: var(--r-lg);
+    color: #fff;
+  }
+  .cats__item--feat .cat {
+    aspect-ratio: 16 / 9;
+  }
+  .cat img {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.7s var(--ease-out);
+  }
+  .cat:hover img {
+    transform: scale(1.06);
+  }
+  .cat::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(0 0 0 / 0%) 35%, rgb(0 0 0 / 78%));
+    z-index: 0;
+  }
+  .cat__txt {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    display: grid;
+    gap: 2px;
+    padding: 14px 16px;
+  }
+  .cat__txt strong {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.2;
+  }
+  .cat__txt small {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: rgb(255 255 255 / 75%);
+  }
+  .cats__item--feat .cat__txt {
+    padding: 24px 28px;
+    gap: 4px;
+  }
+  .cats__item--feat .cat__txt strong {
+    font-size: clamp(22px, 2.2vw, 32px);
+  }
+  .cats__item--feat .cat__txt > span {
+    color: rgb(255 255 255 / 85%);
+    font-size: 15px;
+  }
+  .cats__item--feat .cat__txt small {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+  .cat__go {
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--amber-500);
+    color: var(--ink);
+    transition: transform 0.3s var(--ease);
+  }
+  .cat:hover .cat__go {
+    transform: translateX(4px);
+  }
+
+  /* ---------- tabs ---------- */
+  .tabs {
+    display: flex;
+    gap: 8px;
+  }
+  .tabs .chip :global(svg) {
+    color: var(--red-500);
+  }
+  .tabs .chip[aria-selected='true'] :global(svg) {
+    color: var(--amber-500);
+  }
+
+  /* ---------- boxes ---------- */
+  .boxes__card {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: clamp(28px, 4vw, 56px);
+    padding: clamp(24px, 4vw, 56px);
+    border-radius: var(--r-xl);
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(70% 90% at 100% 0%, rgb(107 170 174 / 20%), transparent 70%),
+      var(--navy-800);
+  }
+  .boxes h2 {
+    font-size: var(--fs-2xl);
+    color: #fff;
+    margin-top: 12px;
+  }
+  .boxes__copy > .muted {
+    margin-top: 14px;
+    max-width: 50ch;
+  }
+  .boxes__inside {
+    margin-top: 26px;
+    padding: 18px 20px;
+    border-radius: var(--r-lg);
+    background: rgb(255 255 255 / 5%);
+    border: 1px solid rgb(255 255 255 / 10%);
+    font-size: 15px;
+  }
+  .boxes__inside ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0 10px;
+  }
+  .boxes__inside li {
+    padding: 5px 11px;
+    border-radius: var(--r-pill);
+    background: rgb(255 255 255 / 8%);
+    font-size: 13px;
+    font-weight: 600;
+    color: #e3ecef;
+  }
+  .boxes__inside .muted {
+    font-size: 13px;
+  }
+  .boxes__cta {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+  }
+  .link--light {
+    color: #fff;
+  }
+  .boxes__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    align-content: center;
+  }
+  .bx {
+    display: grid;
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    background: rgb(255 255 255 / 5%);
+    border: 1px solid rgb(255 255 255 / 10%);
+    transition: transform 0.3s var(--ease), background 0.3s;
+  }
+  .bx:hover {
+    transform: translateY(-3px);
+    background: rgb(255 255 255 / 9%);
+  }
+  .bx__img {
+    aspect-ratio: 5 / 4;
+  }
+  .bx__txt {
+    display: grid;
+    gap: 2px;
+    padding: 12px 14px 14px;
+  }
+  .bx__txt strong {
+    font-size: 14.5px;
+    line-height: 1.3;
+    color: #fff;
+  }
+  .bx__txt small {
+    color: #9fb2bd;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .bx__txt span {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--amber-500);
+    margin-top: 4px;
+  }
+
+  /* ---------- steps ---------- */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    counter-reset: s;
+  }
+  .steps li {
+    position: relative;
+    padding: 26px 24px 28px;
+    border-radius: var(--r-lg);
+    background: var(--card);
+    border: 1px solid var(--line);
+    transition-delay: calc(var(--i, 0) * 80ms);
+  }
+  .steps li:nth-child(2) {
+    --i: 1;
+  }
+  .steps li:nth-child(3) {
+    --i: 2;
+  }
+  .steps li:nth-child(4) {
+    --i: 3;
+  }
+  .steps li > :global(svg) {
+    color: var(--amber-600);
+  }
+  .steps__n {
+    position: absolute;
+    right: 22px;
+    top: 20px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 28px;
+    color: var(--paper-2);
+    line-height: 1;
+  }
+  .steps h3 {
+    font-size: 17px;
+    margin-top: 18px;
+  }
+  .steps p {
+    margin-top: 8px;
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+
+  /* ---------- wholesale ---------- */
+  .whs__card {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 32px;
+    align-items: center;
+    padding: clamp(28px, 4vw, 56px);
+    border-radius: var(--r-xl);
+    background:
+      radial-gradient(60% 100% at 100% 100%, rgb(255 255 255 / 30%), transparent 60%),
+      var(--amber-500);
+    position: relative;
+    overflow: hidden;
+  }
+  .whs__card::before {
+    content: '%';
+    position: absolute;
+    right: -20px;
+    top: -90px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 340px;
+    line-height: 1;
+    color: rgb(255 255 255 / 16%);
+    pointer-events: none;
+  }
+  .whs .eyebrow {
+    color: var(--navy-800);
+  }
+  .whs h2 {
+    font-size: var(--fs-2xl);
+    margin-top: 12px;
+    max-width: 20ch;
+  }
+  .whs p:not(.eyebrow) {
+    margin: 14px 0 24px;
+    max-width: 52ch;
+    color: #3d2c07;
+    font-weight: 500;
+  }
+  .whs__tiers {
+    position: relative;
+    display: grid;
+    gap: 10px;
+  }
+  .whs__tiers li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 22px;
+    border-radius: var(--r-lg);
+    background: rgb(255 255 255 / 55%);
+    backdrop-filter: blur(6px);
+    font-weight: 700;
+  }
+  .whs__tiers li:last-child {
+    background: var(--ink);
+    color: #fff;
+  }
+  .whs__tiers strong {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  /* ---------- reviews ---------- */
+  .rev-sum {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  .rev-sum .stars {
+    font-size: 18px;
+  }
+  .rev-sum strong {
+    color: var(--ink);
+  }
+  .rev-rail .rail {
+    --rail-col: minmax(300px, calc((100% - 2 * 16px) / 3));
+    padding-bottom: 8px;
+  }
+  .rev {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 24px;
+    border-radius: var(--r-lg);
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  .rev__text {
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: var(--ink-2);
+    flex: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 6;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .rev__foot {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .rev__avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--teal-100);
+    color: var(--teal-600);
+    font-weight: 800;
+  }
+  .rev__foot strong {
+    display: block;
+    font-size: 14.5px;
+  }
+  .rev__foot small {
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  .rev__product {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    margin: 0 -8px -8px;
+    border-radius: var(--r-md);
+    background: var(--paper);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .rev__product:hover {
+    background: var(--paper-2);
+  }
+  .rev__product img {
+    width: 40px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: var(--photo);
+    flex: none;
+  }
+  .rev__product span {
+    flex: 1;
+  }
+
+  /* ---------- faq ---------- */
+  .faq-sec {
+    padding-top: 0;
+  }
+  .faq {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: clamp(28px, 5vw, 80px);
+    align-items: start;
+  }
+  .faq__aside {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+  }
+  .faq__aside h2 {
+    font-size: var(--fs-2xl);
+    margin-top: 12px;
+  }
+  .faq__aside > .muted {
+    margin-top: 12px;
+  }
+  .faq__contact {
+    display: grid;
+    gap: 6px;
+    margin-top: 24px;
+    padding: 20px;
+    border-radius: var(--r-lg);
+    background: var(--card);
+    border: 1px solid var(--line);
+    max-width: 340px;
+  }
+  .faq__contact a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 18px;
+    padding: 4px 0;
+  }
+  .faq__contact a :global(svg) {
+    color: var(--teal-600);
+  }
+  .faq__contact .btn {
+    margin-top: 10px;
+  }
+
+  /* ---------- about seo ---------- */
+  .about-seo__card {
+    padding: clamp(24px, 4vw, 48px);
+    border-radius: var(--r-xl);
+    background: var(--paper-2);
+  }
+  .about-seo h2 {
+    font-size: var(--fs-xl);
+    margin-bottom: 16px;
+  }
+  .about-seo__text {
+    max-width: 90ch;
+    font-size: 15px;
+    max-height: 160px;
+    overflow: hidden;
+    mask-image: linear-gradient(#000 50%, transparent);
+  }
+  .about-seo__text.is-open {
+    max-height: none;
+    mask-image: none;
+  }
+  .about-seo__more {
+    margin-top: 16px;
+  }
+
+  .section-head .link {
+    margin-bottom: 6px;
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1100px) {
+    .hero__in {
+      grid-template-columns: 1fr;
+    }
+    .hero__art {
+      max-width: 620px;
+      width: 100%;
+      margin-inline: auto;
+      aspect-ratio: 1 / 0.85;
+    }
+    .hero__float {
+      left: 12px;
+    }
+    .perks__list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .perks__list li:nth-child(3) {
+      border-left: 0;
+    }
+    .perks__list li:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
+    .cats {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .cats__item--feat {
+      grid-column: span 2;
+    }
+    .boxes__card,
+    .whs__card,
+    .faq {
+      grid-template-columns: 1fr;
+    }
+    .steps {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .faq__aside {
+      position: static;
+    }
+  }
+  @media (max-width: 899px) {
+    .rev-rail .rail {
+      --rail-col: 82%;
+      margin-inline: calc(var(--gutter) * -1);
+      padding-inline: var(--gutter);
+      scroll-padding-inline: var(--gutter);
+    }
+  }
+  @media (max-width: 600px) {
+    .hero {
+      padding-top: 28px;
+    }
+    .hero__lead {
+      font-size: 16px;
+    }
+    .hero__cta .btn {
+      flex: 1;
+    }
+    .hero__facts {
+      gap: 16px 24px;
+      margin-top: 32px;
+    }
+    .hero__facts strong {
+      font-size: 22px;
+    }
+    .hero__facts span {
+      font-size: 12px;
+    }
+    .hero__facts li {
+      flex: 1 1 28%;
+    }
+    .hero__art {
+      aspect-ratio: 1 / 1.05;
+      gap: 8px;
+    }
+    .hero__tile {
+      border-radius: var(--r-lg);
+    }
+    .hero__float {
+      left: 8px;
+      bottom: 8px;
+      width: calc(62% - 8px);
+      padding: 12px;
+    }
+    .hero__float-meta {
+      display: none;
+    }
+    .hero__float-buy {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .hero__rating {
+      right: 8px;
+      top: -14px;
+      font-size: 12px;
+      padding: 8px 12px;
+    }
+    .perks {
+      margin-top: -28px;
+    }
+    .perks__list {
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+    }
+    .perks__list li {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px;
+    }
+    .perks__ico {
+      width: 40px;
+      height: 40px;
+    }
+    .cats {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .cats__item--feat {
+      grid-column: span 2;
+    }
+    .cats__item--feat .cat__txt {
+      padding: 18px;
+    }
+    .cat__go {
+      width: 42px;
+      height: 42px;
+      right: 16px;
+      bottom: 16px;
+    }
+    .cats__item--feat .cat__txt > span {
+      display: none;
+    }
+    .boxes .container,
+    .whs .container {
+      padding-inline: 10px;
+    }
+    .boxes__grid {
+      gap: 10px;
+    }
+    .steps {
+      grid-template-columns: 1fr;
+    }
+    .whs__tiers strong {
+      font-size: 24px;
+    }
+    .tabs {
+      width: 100%;
+    }
+    .tabs .chip {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+</style>

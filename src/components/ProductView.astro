@@ -1,0 +1,1338 @@
+---
+import Icon from './Icon.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import ProductRail from './ProductRail.astro';
+import {
+  type Product,
+  getCategory,
+  products,
+  img,
+  imgSize,
+  srcset,
+  formatPrice,
+  badgeLabel,
+  availabilityLabel,
+  reviewsWord,
+  formatDate,
+  toClient,
+  plural,
+  homeHits,
+} from '../lib/catalog';
+import { site } from '../lib/site';
+
+interface Props {
+  product: Product;
+}
+const { product: p } = Astro.props;
+const cat = getCategory(p.category)!;
+const sub = p.subcategory ? cat.subcategories.find((s) => s.slug === p.subcategory) : null;
+const client = toClient(p);
+const payload = JSON.stringify(client);
+const buyable = p.availability === 'in_stock';
+const d = p.description;
+
+const related = products
+  .filter((x) => x.id !== p.id && x.category === p.category && x.availability === 'in_stock')
+  .sort((a, b) => {
+    const sameSub = Number(b.subcategory === p.subcategory) - Number(a.subcategory === p.subcategory);
+    return sameSub || a.popularity - b.popularity;
+  })
+  .slice(0, 12);
+const together = homeHits.filter((x) => x.category !== p.category && x.availability === 'in_stock').slice(0, 10);
+
+const dist = [5, 4, 3, 2, 1].map((s) => ({ s, n: p.reviews.filter((r) => r.rating === s).length }));
+
+const specs: [string, string][] = [
+  ['Артикул', p.sku],
+  ...(p.weight.label ? [['Вага', `${p.weight.approx ? '≈ ' : ''}${p.weight.label}${p.weight.fromContents ? ' (сума складу)' : ''}`] as [string, string]] : []),
+  ...(p.pricePerKg ? [['Ціна за кг', `${formatPrice(p.pricePerKg)} грн`] as [string, string]] : []),
+  ...(p.positions ? [['Позицій у наборі', String(p.positions)] as [string, string]] : []),
+  ['Категорія', cat.name],
+  ...(sub ? [['Підкатегорія', sub.name] as [string, string]] : []),
+  ['Наявність', availabilityLabel[p.availability]],
+];
+
+const crumbs = [
+  { href: `/${cat.slug}/`, label: cat.name },
+  ...(sub ? [{ href: `/${sub.slug}/`, label: sub.name }] : []),
+  { label: p.title },
+];
+---
+
+<div class="container">
+  <Breadcrumbs items={crumbs} />
+
+  <div class="pp">
+    <!-- gallery -->
+    <div class="pp__gallery" data-gallery>
+      <div class="pp__main">
+        {
+          p.images.length ? (
+            <button type="button" class="pp__zoom photo" data-zoom aria-label="Збільшити фото">
+              <img
+                src={img(p.images[0], 960)}
+                srcset={srcset(p.images[0])}
+                sizes="(max-width: 899px) 100vw, 640px"
+                width={imgSize(p.images[0], 960)[0]}
+                height={imgSize(p.images[0], 960)[1]}
+                alt={p.title}
+                fetchpriority="high"
+                data-main
+              />
+              <span class="pp__zoom-ico">
+                <Icon name="zoom" size={20} />
+              </span>
+            </button>
+          ) : (
+            <div class="photo photo--placeholder pp__ph">
+              <div>
+                <img src="/brand/logo-mark-white-400.png" alt="" width="159" height="150" />
+                <span>Фото незабаром</span>
+              </div>
+            </div>
+          )
+        }
+        {
+          p.badges.length > 0 && (
+            <div class="pp__badges">
+              {p.badges.map((b) => (
+                <span class={`badge badge--${b}`}>{badgeLabel[b]}</span>
+              ))}
+            </div>
+          )
+        }
+      </div>
+      {
+        p.images.length > 1 && (
+          <div class="pp__thumbs" role="list">
+            {p.images.map((im, i) => (
+              <button
+                type="button"
+                role="listitem"
+                class="pp__thumb photo"
+                aria-label={`Фото ${i + 1}`}
+                aria-current={i === 0 ? 'true' : undefined}
+                data-thumb={i}
+                data-src={img(im, 960)}
+              >
+                <img src={img(im)} alt="" width="96" height="116" loading="lazy" />
+              </button>
+            ))}
+          </div>
+        )
+      }
+    </div>
+
+    <!-- buy box -->
+    <div class="pp__info">
+      <div class="pp__sticky">
+        <div class="pp__meta">
+          <span class={`stock stock--${p.availability}`}>{availabilityLabel[p.availability]}</span>
+          <span class="pp__sku">Артикул: {p.sku}</span>
+        </div>
+        <h1 class="pp__title">{p.title}</h1>
+        <a href="#reviews" class="pp__rating">
+          {
+            p.rating ? (
+              <>
+                <span class="stars" style={`--pct:${(p.rating / 5) * 100}%`} aria-hidden="true" />
+                <strong>{p.rating.toFixed(1).replace('.', ',')}</strong>
+                <span>{reviewsWord(p.reviewCount)}</span>
+              </>
+            ) : (
+              <>
+                <span class="stars" style="--pct:0%" aria-hidden="true" />
+                <span>Залишити перший відгук</span>
+              </>
+            )
+          }
+        </a>
+
+        <div class="pp__facts">
+          {
+            p.weight.label && (
+              <span class="pp__fact">
+                <Icon name="box" size={18} />
+                {p.weight.approx ? '≈ ' : ''}
+                {p.weight.label}
+              </span>
+            )
+          }
+          {
+            p.positions > 0 && (
+              <span class="pp__fact">
+                <Icon name="grid" size={18} />
+                {p.positions} {plural(p.positions, 'позиція', 'позиції', 'позицій')}
+              </span>
+            )
+          }
+          <a class="pp__fact pp__fact--link" href={`/${cat.slug}/`}>
+            {cat.name}
+          </a>
+        </div>
+
+        <div class="pp__buy" data-buybox>
+          <div class="pp__price">
+            {p.oldPrice && <s>{formatPrice(p.oldPrice)} грн</s>}
+            <strong>
+              {formatPrice(p.price)}
+              <span>грн</span>
+            </strong>
+            {p.pricePerKg && p.weight.grams !== 1000 && <small>{formatPrice(p.pricePerKg)} грн за кг</small>}
+          </div>
+
+          {
+            buyable ? (
+              <>
+                <div class="pp__actions">
+                  <div class="qty qty--lg" data-qty>
+                    <button type="button" data-step="-1" aria-label="Зменшити кількість">
+                      <Icon name="minus" size={18} />
+                    </button>
+                    <input id="pp-qty" type="number" inputmode="numeric" min="1" max="99" value="1" aria-label="Кількість" />
+                    <button type="button" data-step="1" aria-label="Збільшити кількість">
+                      <Icon name="plus" size={18} />
+                    </button>
+                  </div>
+                  <button type="button" class="btn btn--primary btn--lg pp__add" data-add={payload} data-qty-from="#pp-qty">
+                    <Icon name="bag" /> Додати в кошик
+                  </button>
+                  <button type="button" class="icon-btn pp__fav" data-fav={payload} aria-pressed="false" aria-label="Додати в обране">
+                    <Icon name="heart" />
+                  </button>
+                </div>
+                <button type="button" class="btn btn--ghost btn--block" data-quickbuy={payload}>
+                  <Icon name="phone-call" /> Купити в 1 клік
+                </button>
+              </>
+            ) : (
+              <div class="pp__na">
+                <p>
+                  <strong>{p.availability === 'expected' ? 'Товар очікується.' : 'Зараз немає в наявності.'}</strong> Залиште номер — повідомимо,
+                  коли з’явиться, або підберемо схожий смак.
+                </p>
+                <div class="pp__na-actions">
+                  <button type="button" class="btn btn--dark" data-open="callback">
+                    <Icon name="phone-call" />
+                    Передзвоніть мені
+                  </button>
+                  <button type="button" class="btn btn--ghost" data-fav={payload} aria-pressed="false" aria-label="Додати в обране">
+                    <Icon name="heart" />
+                    <span data-fav-text>В обране</span>
+                  </button>
+                </div>
+              </div>
+            )
+          }
+        </div>
+
+        {
+          d.tip && (
+            <div class="pp__tip">
+              <Icon name="sparkle" size={22} />
+              <p>
+                <strong>Ідея частування.</strong> {d.tip}
+              </p>
+            </div>
+          )
+        }
+
+        <ul role="list" class="pp__perks">
+          <li>
+            <Icon name="truck" size={20} />
+            <span>Відправка за <strong>{site.shipDays}</strong> Новою поштою — відділення, поштомат, кур’єр</span>
+          </li>
+          <li>
+            <Icon name="card" size={20} />
+            <span>Оплата карткою онлайн, за IBAN або <strong>післяплатою</strong></span>
+          </li>
+          <li>
+            <Icon name="globe" size={20} />
+            <span>Доставка <a href="/oplata-i-dostavka/#abroad">за кордон</a> — після повної передоплати</span>
+          </li>
+          <li>
+            <Icon name="info" size={20} />
+            <span>Мінімальне замовлення — <strong>{site.minOrder} грн</strong>. Опт від 10 000 грн — знижка до 10%</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- section nav -->
+  <nav class="pnav" aria-label="Розділи товару">
+    <a href="#about">Опис</a>
+    <a href="#specs">Характеристики</a>
+    <a href="#reviews">Відгуки <span>{p.reviewCount}</span></a>
+    <a href="#delivery">Доставка й оплата</a>
+  </nav>
+
+  <div class="pdetails">
+    <section id="about" class="pblock" aria-labelledby="about-h">
+      <h2 id="about-h">{d.lead ?? 'Опис'}</h2>
+      <div class="pdesc">
+        {
+          d.blocks.map((b) =>
+            b.type === 'list' ? (
+              <div class="pcontents">
+                <h3>{b.title}</h3>
+                <ol role="list">
+                  {b.items!.map((it, i) => (
+                    <li>
+                      <span class="pcontents__n">{String(i + 1).padStart(2, '0')}</span>
+                      <span class="pcontents__name">{it.name.charAt(0).toUpperCase() + it.name.slice(1)}</span>
+                      <span class="pcontents__qty">{it.qty}</span>
+                    </li>
+                  ))}
+                </ol>
+                {p.weight.fromContents && (
+                  <p class="pcontents__total">
+                    Разом: <strong>{p.weight.label}</strong> · {b.items!.length} {plural(b.items!.length, 'позиція', 'позиції', 'позицій')}
+                  </p>
+                )}
+              </div>
+            ) : b.type === 'outro' ? (
+              <p class="pdesc__outro">{b.text}</p>
+            ) : (
+              <p>{b.text}</p>
+            ),
+          )
+        }
+        {d.blocks.length === 0 && <p class="muted">Опис товару незабаром з’явиться. Зателефонуйте — розповімо детальніше.</p>}
+      </div>
+    </section>
+
+    <aside id="specs" class="pblock pspecs" aria-labelledby="specs-h">
+      <h2 id="specs-h">Характеристики</h2>
+      <dl>
+        {
+          specs.map(([k, v]) => (
+            <div>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </aside>
+  </div>
+
+  <!-- reviews -->
+  <section id="reviews" class="pblock previews" aria-labelledby="rev-h">
+    <div class="previews__side">
+      <h2 id="rev-h">Відгуки</h2>
+      {
+        p.rating ? (
+          <div class="previews__score">
+            <strong>{p.rating.toFixed(1).replace('.', ',')}</strong>
+            <div>
+              <span class="stars" style={`--pct:${(p.rating / 5) * 100}%`} aria-hidden="true" />
+              <span class="muted">{reviewsWord(p.reviewCount)}</span>
+            </div>
+          </div>
+        ) : (
+          <p class="muted">Ще немає відгуків. Спробували? Поділіться враженнями — це допоможе іншим з вибором.</p>
+        )
+      }
+      {
+        p.reviews.length > 0 && (
+          <ul role="list" class="previews__dist">
+            {dist.map((x) => (
+              <li>
+                <span>{x.s} ★</span>
+                <span class="bar">
+                  <span style={`width:${(x.n / p.reviews.length) * 100}%`} />
+                </span>
+                <span class="muted">{x.n}</span>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      <button type="button" class="btn btn--dark btn--block" data-review-open>Написати відгук</button>
+    </div>
+    <div class="previews__list">
+      <form class="rform" data-form="review" hidden novalidate>
+        <h3>Ваш відгук про «{p.title}»</h3>
+        <fieldset class="rform__stars">
+          <legend>Оцінка</legend>
+          {
+            [5, 4, 3, 2, 1].map((s) => (
+              <>
+                <input type="radio" name="rating" id={`r${s}`} value={s} checked={s === 5} />
+                <label for={`r${s}`} title={`${s} з 5`}>
+                  ★
+                </label>
+              </>
+            ))
+          }
+        </fieldset>
+        <label class="field">
+          <span>Ім’я *</span>
+          <input class="input" name="name" required autocomplete="name" />
+        </label>
+        <label class="field">
+          <span>Відгук *</span>
+          <textarea class="textarea" name="text" required placeholder="Що сподобалось? Як смак, свіжість, порція?"></textarea>
+        </label>
+        <input type="hidden" name="product" value={p.title} />
+        <div class="rform__actions">
+          <button type="submit" class="btn btn--primary">Надіслати відгук</button>
+          <button type="button" class="btn btn--ghost" data-review-cancel>Скасувати</button>
+        </div>
+      </form>
+      <p class="rform__done" data-review-done hidden>
+        <Icon name="check" /> Дякуємо! Відгук з’явиться після перевірки модератором.
+      </p>
+      {
+        p.reviews.map((r) => (
+          <article class="prev">
+            <header>
+              <span class="prev__avatar" aria-hidden="true">
+                {r.name.trim().charAt(0)}
+              </span>
+              <div>
+                <strong>{r.name}</strong>
+                <time datetime={r.date}>{formatDate(r.date)}</time>
+              </div>
+              {r.rating && <span class="stars" role="img" style={`--pct:${(r.rating / 5) * 100}%`} aria-label={`${r.rating} з 5`} />}
+            </header>
+            <p>{r.text}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- delivery -->
+  <section id="delivery" class="pblock pdeliv" aria-labelledby="deliv-h">
+    <h2 id="deliv-h">Доставка й оплата</h2>
+    <div class="pdeliv__grid">
+      <div>
+        <Icon name="truck" size={26} />
+        <h3>Доставка по Україні</h3>
+        <p>Нова пошта: відділення, поштомат або кур’єр. Відправляємо протягом {site.shipDays} після підтвердження.</p>
+      </div>
+      <div>
+        <Icon name="globe" size={26} />
+        <h3>За кордон</h3>
+        <p>Після повної передоплати, перевізником на ваш вибір. Відправки з понеділка по суботу.</p>
+      </div>
+      <div>
+        <Icon name="card" size={26} />
+        <h3>Оплата</h3>
+        <p>Онлайн карткою на сайті, за реквізитами IBAN або післяплатою при отриманні.</p>
+      </div>
+      <div>
+        <Icon name="return" size={26} />
+        <h3>Якість</h3>
+        <p>Якщо продукт неналежної якості — замінимо або повернемо кошти. <a href="/obmin-ta-povernennya/">Умови</a></p>
+      </div>
+    </div>
+  </section>
+
+  {
+    related.length > 0 && (
+      <section class="pblock" aria-labelledby="rel-h">
+        <div class="section-head">
+          <h2 id="rel-h">Схожі товари</h2>
+          <a href={`/${(sub ?? cat).slug}/`} class="link">
+            Усі «{(sub ?? cat).name}» <Icon name="arrow-right" />
+          </a>
+        </div>
+        <ProductRail products={related} label="Схожі товари" />
+      </section>
+    )
+  }
+  {
+    together.length > 0 && (
+      <section class="pblock" aria-labelledby="tog-h">
+        <div class="section-head">
+          <h2 id="tog-h">Часто беруть разом</h2>
+        </div>
+        <ProductRail products={together} label="Часто беруть разом" />
+      </section>
+    )
+  }
+</div>
+
+<!-- mobile sticky buy bar -->
+{
+  buyable && (
+    <div class="buybar" data-buybar aria-hidden="true">
+      <div>
+        <strong>{formatPrice(p.price)} грн</strong>
+        <small>{p.weight.label}</small>
+      </div>
+      <button type="button" class="btn btn--primary" data-add={payload}>
+        <Icon name="bag" /> У кошик
+      </button>
+    </div>
+  )
+}
+
+<!-- lightbox -->
+<dialog class="lightbox" data-lightbox aria-label="Фото товару">
+  <button type="button" class="icon-btn lightbox__x" data-close aria-label="Закрити"><Icon name="close" /></button>
+  {
+    p.images.length > 1 && (
+      <>
+        <button type="button" class="icon-btn lightbox__nav lightbox__nav--prev" data-lb="-1" aria-label="Попереднє фото">
+          <Icon name="chevron-left" />
+        </button>
+        <button type="button" class="icon-btn lightbox__nav lightbox__nav--next" data-lb="1" aria-label="Наступне фото">
+          <Icon name="chevron-right" />
+        </button>
+      </>
+    )
+  }
+  <img alt={p.title} data-lb-img />
+</dialog>
+<script type="application/json" id="gallery-data" set:html={JSON.stringify(p.images.map((i) => img(i, 960)))} />
+
+<script>
+  import { submitForm } from '../scripts/store';
+  const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s);
+  const imgs: string[] = JSON.parse($('#gallery-data')?.textContent || '[]');
+  let cur = 0;
+
+  // thumbs
+  const main = $<HTMLImageElement>('[data-main]');
+  document.querySelectorAll<HTMLButtonElement>('[data-thumb]').forEach((t) =>
+    t.addEventListener('click', () => show(Number(t.dataset.thumb))),
+  );
+  function show(i: number) {
+    cur = (i + imgs.length) % imgs.length;
+    if (main) {
+      main.srcset = '';
+      main.src = imgs[cur];
+    }
+    document.querySelectorAll('[data-thumb]').forEach((t, k) => t.toggleAttribute('aria-current', k === cur));
+    const lbImg = $<HTMLImageElement>('[data-lb-img]');
+    if (lbImg) lbImg.src = imgs[cur];
+  }
+
+  // lightbox
+  const lb = $<HTMLDialogElement>('[data-lightbox]');
+  $('[data-zoom]')?.addEventListener('click', () => {
+    if (!lb) return;
+    $<HTMLImageElement>('[data-lb-img]')!.src = imgs[cur];
+    lb.showModal();
+  });
+  lb?.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const nav = t.closest<HTMLElement>('[data-lb]');
+    if (nav) show(cur + Number(nav.dataset.lb));
+    else if (t === lb || t.matches('[data-lb-img]')) lb.close();
+  });
+  lb?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  });
+
+  // sticky buy bar
+  const bar = $('[data-buybar]');
+  const box = $('[data-buybox]');
+  if (bar && box && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([en]) => {
+      const show = !en.isIntersecting && en.boundingClientRect.top < 0;
+      bar.classList.toggle('is-on', show);
+      bar.setAttribute('aria-hidden', String(!show));
+    }).observe(box);
+  }
+
+  // reviews
+  const form = $<HTMLFormElement>('[data-form="review"]');
+  const done = $('[data-review-done]');
+  $('[data-review-open]')?.addEventListener('click', () => {
+    if (!form) return;
+    form.hidden = false;
+    if (done) done.hidden = true;
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    form.querySelector<HTMLInputElement>('input[name="name"]')?.focus({ preventScroll: true });
+  });
+  $('[data-review-cancel]')?.addEventListener('click', () => form && (form.hidden = true));
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    let ok = true;
+    form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]').forEach((el) => {
+      const bad = !el.value.trim();
+      el.toggleAttribute('aria-invalid', bad);
+      if (bad && ok) {
+        el.focus();
+        ok = false;
+      }
+    });
+    if (!ok) return;
+    const sent = await submitForm('review', Object.fromEntries(new FormData(form).entries()));
+    if (sent) {
+      form.reset();
+      form.hidden = true;
+      if (done) done.hidden = false;
+    }
+  });
+</script>
+
+<style>
+  .pp {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 64px);
+    padding-top: 8px;
+    align-items: start;
+  }
+
+  /* gallery */
+  .pp__gallery {
+    display: grid;
+    gap: 12px;
+  }
+  .pp__main {
+    position: relative;
+  }
+  .pp__zoom,
+  .pp__ph {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 4.6;
+    border-radius: var(--r-xl);
+    cursor: zoom-in;
+  }
+  .pp__zoom img {
+    object-fit: contain;
+  }
+  .pp__ph {
+    display: grid;
+    place-items: center;
+    cursor: default;
+  }
+  .pp__ph > div {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+  }
+  .pp__ph img {
+    width: 140px;
+    opacity: 0.22;
+  }
+  .pp__ph span {
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-size: 13px;
+  }
+  .pp__zoom-ico {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: rgb(20 20 20 / 45%);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgb(255 255 255 / 15%);
+  }
+  .pp__badges {
+    position: absolute;
+    left: 18px;
+    top: 18px;
+    display: flex;
+    gap: 6px;
+  }
+  .pp__badges .badge {
+    height: 28px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+  .pp__thumbs {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+  }
+  .pp__thumb {
+    flex: none;
+    width: 84px;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--r-md);
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    transition: outline-color 0.2s;
+    opacity: 0.7;
+  }
+  .pp__thumb[aria-current] {
+    outline-color: var(--amber-500);
+    opacity: 1;
+  }
+
+  /* info */
+  .pp__sticky {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    display: grid;
+    gap: 18px;
+  }
+  .pp__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+  }
+  .pp__sku {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .pp__title {
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem);
+    line-height: 1.12;
+    margin-top: -6px;
+  }
+  .pp__rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--ink-2);
+    width: fit-content;
+    margin-top: -6px;
+  }
+  .pp__rating:hover span:last-child {
+    text-decoration: underline;
+  }
+  .pp__rating .stars {
+    font-size: 16px;
+  }
+  .pp__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pp__fact {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: var(--r-pill);
+    background: var(--card);
+    border: 1px solid var(--line);
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .pp__fact :global(svg) {
+    color: var(--teal-600);
+  }
+  .pp__fact--link:hover {
+    border-color: var(--ink);
+  }
+
+  .pp__buy {
+    display: grid;
+    gap: 14px;
+    padding: 22px;
+    border-radius: var(--r-xl);
+    background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+  .pp__price {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+  }
+  .pp__price strong {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(30px, 3vw, 40px);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .pp__price strong span {
+    font-family: var(--font-body);
+    font-size: 0.55em;
+    font-weight: 800;
+  }
+  .pp__price small {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .pp__price s {
+    color: var(--muted);
+  }
+  .pp__actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .pp__add {
+    flex: 1;
+  }
+  .pp__add:global(.is-added) {
+    --btn-bg: var(--green-600);
+    --btn-fg: #fff;
+  }
+  .pp__fav {
+    width: 56px;
+    height: 56px;
+    border: 1.5px solid var(--line-2);
+    flex: none;
+  }
+  .pp__fav[aria-pressed='true'] {
+    color: var(--red-500);
+    border-color: var(--red-500);
+  }
+  .pp__fav[aria-pressed='true'] :global(svg),
+  .pp__na [data-fav][aria-pressed='true'] :global(svg) {
+    fill: var(--red-500);
+    color: var(--red-500);
+  }
+  .pp__na p {
+    font-size: 15px;
+    color: var(--ink-2);
+  }
+  .pp__na-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .pp__tip {
+    display: flex;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: var(--r-lg);
+    background: var(--amber-100);
+    font-size: 14.5px;
+    color: #4a3608;
+  }
+  .pp__tip :global(svg) {
+    flex: none;
+    color: var(--amber-600);
+  }
+
+  .pp__perks {
+    display: grid;
+    gap: 2px;
+    padding: 6px 0;
+  }
+  .pp__perks li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 9px 0;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .pp__perks li + li {
+    border-top: 1px dashed var(--line);
+  }
+  .pp__perks :global(svg) {
+    flex: none;
+    color: var(--teal-600);
+    margin-top: 1px;
+  }
+  .pp__perks a {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--amber-500);
+    text-underline-offset: 3px;
+  }
+
+  /* section nav */
+  .pnav {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 15;
+    display: flex;
+    gap: 4px;
+    margin-top: clamp(40px, 5vw, 72px);
+    padding: 8px 0;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  :global(.hdr:not(.is-compact)) ~ main .pnav {
+    top: calc(var(--header-h) + 45px);
+  }
+  .pnav a {
+    padding: 10px 16px;
+    border-radius: var(--r-pill);
+    font-weight: 700;
+    font-size: 14.5px;
+    white-space: nowrap;
+    color: var(--ink-2);
+  }
+  .pnav a:hover {
+    background: var(--paper-2);
+    color: var(--ink);
+  }
+  .pnav a span {
+    color: var(--muted);
+    margin-left: 4px;
+  }
+
+  .pblock {
+    padding-top: clamp(32px, 4vw, 56px);
+  }
+  .pblock > h2,
+  .pblock .section-head h2,
+  .previews__side h2 {
+    font-size: var(--fs-xl);
+  }
+
+  .pdetails {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 64px);
+    align-items: start;
+  }
+  .pdesc {
+    margin-top: 18px;
+    display: grid;
+    gap: 14px;
+    color: var(--ink-2);
+    font-size: 16.5px;
+    line-height: 1.7;
+    max-width: 70ch;
+  }
+  .pdesc__outro {
+    font-weight: 600;
+    color: var(--ink);
+    padding-left: 16px;
+    border-left: 3px solid var(--amber-500);
+  }
+  .pcontents {
+    padding: 20px;
+    border-radius: var(--r-lg);
+    background: var(--card);
+    border: 1px solid var(--line);
+    margin-block: 6px;
+  }
+  .pcontents h3 {
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+  .pcontents ol {
+    display: grid;
+  }
+  .pcontents li {
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    gap: 10px;
+    align-items: baseline;
+    padding: 9px 0;
+    border-top: 1px dashed var(--line);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .pcontents__n {
+    font-family: var(--font-display);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .pcontents__name {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .pcontents__qty {
+    font-weight: 800;
+    color: var(--ink);
+    text-align: right;
+    max-width: 22ch;
+  }
+  .pcontents__total {
+    margin-top: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+  }
+
+  .pspecs {
+    position: sticky;
+    top: calc(var(--header-h) + 110px);
+  }
+  .pspecs dl {
+    margin-top: 18px;
+    display: grid;
+    border-radius: var(--r-lg);
+    background: var(--card);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .pspecs dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 18px;
+    font-size: 14.5px;
+  }
+  .pspecs dl > div + div {
+    border-top: 1px solid var(--line);
+  }
+  .pspecs dt {
+    color: var(--muted);
+  }
+  .pspecs dd {
+    font-weight: 700;
+    text-align: right;
+  }
+
+  /* reviews */
+  .previews {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: clamp(24px, 4vw, 64px);
+    align-items: start;
+  }
+  .previews__side {
+    position: sticky;
+    top: calc(var(--header-h) + 110px);
+    display: grid;
+    gap: 18px;
+  }
+  .previews__score {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .previews__score > strong {
+    font-family: var(--font-display);
+    font-size: 52px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .previews__score div {
+    display: grid;
+    gap: 4px;
+    font-size: 14px;
+  }
+  .previews__score .stars {
+    font-size: 18px;
+  }
+  .previews__dist {
+    display: grid;
+    gap: 6px;
+  }
+  .previews__dist li {
+    display: grid;
+    grid-template-columns: 36px 1fr 24px;
+    gap: 10px;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .previews__dist .bar {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--paper-2);
+    overflow: hidden;
+  }
+  .previews__dist .bar span {
+    display: block;
+    height: 100%;
+    background: var(--amber-500);
+    border-radius: inherit;
+  }
+  .previews__list {
+    display: grid;
+    gap: 12px;
+  }
+  .prev {
+    padding: 20px 22px;
+    border-radius: var(--r-lg);
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  .prev header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .prev header > div {
+    flex: 1;
+    display: grid;
+  }
+  .prev header strong {
+    font-size: 15px;
+  }
+  .prev time {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .prev__avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--teal-100);
+    color: var(--teal-600);
+    font-weight: 800;
+    flex: none;
+  }
+  .prev p {
+    color: var(--ink-2);
+  }
+  .rform {
+    display: grid;
+    gap: 14px;
+    padding: 22px;
+    border-radius: var(--r-lg);
+    background: var(--card);
+    border: 2px solid var(--amber-500);
+  }
+  .rform h3 {
+    font-size: 18px;
+  }
+  .rform__stars {
+    border: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 2px;
+  }
+  .rform__stars legend {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-2);
+    margin-bottom: 4px;
+    width: 100%;
+  }
+  .rform__stars input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .rform__stars label {
+    font-size: 30px;
+    line-height: 1;
+    color: var(--line-2);
+    cursor: pointer;
+    transition: color 0.15s, transform 0.15s;
+  }
+  .rform__stars input:checked ~ label,
+  .rform__stars label:hover,
+  .rform__stars label:hover ~ label {
+    color: var(--amber-500);
+  }
+  .rform__stars input:focus-visible + label {
+    outline: 2px solid var(--amber-600);
+    border-radius: 4px;
+  }
+  .rform__actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .rform__done {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 18px;
+    border-radius: var(--r-lg);
+    background: var(--green-100);
+    color: var(--green-600);
+    font-weight: 700;
+  }
+
+  /* delivery */
+  .pdeliv__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .pdeliv__grid > div {
+    padding: 22px;
+    border-radius: var(--r-lg);
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  .pdeliv__grid :global(svg) {
+    color: var(--amber-600);
+  }
+  .pdeliv__grid h3 {
+    font-size: 16px;
+    margin: 14px 0 6px;
+  }
+  .pdeliv__grid p {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .pdeliv__grid a {
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--amber-500);
+  }
+
+  /* buy bar */
+  .buybar {
+    display: none;
+  }
+  @media (max-width: 899px) {
+    .buybar {
+      position: fixed;
+      left: 8px;
+      right: 8px;
+      bottom: calc(70px + env(safe-area-inset-bottom));
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 8px 8px 18px;
+      border-radius: var(--r-pill);
+      background: var(--ink);
+      color: #fff;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(calc(100% + 100px));
+      visibility: hidden;
+      transition:
+        transform 0.35s var(--ease-out),
+        visibility 0s linear 0.35s;
+    }
+    .buybar.is-on {
+      transform: none;
+      visibility: visible;
+      transition: transform 0.35s var(--ease-out);
+    }
+    .buybar div {
+      display: grid;
+      line-height: 1.15;
+    }
+    .buybar strong {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 18px;
+    }
+    .buybar small {
+      color: #9fb2bd;
+      font-size: 12px;
+    }
+  }
+
+  /* lightbox */
+  .lightbox {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgb(10 10 10 / 96%);
+    display: none;
+    place-items: center;
+  }
+  .lightbox[open] {
+    display: grid;
+    animation: fade-lb 0.25s;
+  }
+  @keyframes fade-lb {
+    from {
+      opacity: 0;
+    }
+  }
+  .lightbox img {
+    max-width: min(94vw, 1000px);
+    max-height: 92dvh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    cursor: zoom-out;
+  }
+  .lightbox .icon-btn {
+    position: fixed;
+    color: #fff;
+    background: rgb(255 255 255 / 10%);
+    width: 52px;
+    height: 52px;
+    z-index: 2;
+  }
+  .lightbox .icon-btn:hover {
+    background: rgb(255 255 255 / 20%);
+  }
+  .lightbox__x {
+    right: 16px;
+    top: 16px;
+  }
+  .lightbox__nav--prev {
+    left: 16px;
+    top: 50%;
+  }
+  .lightbox__nav--next {
+    right: 16px;
+    top: 50%;
+  }
+
+  @media (max-width: 1100px) {
+    .pdetails {
+      grid-template-columns: 1fr;
+    }
+    .pspecs {
+      position: static;
+    }
+    .pdeliv__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 899px) {
+    .pp {
+      grid-template-columns: 1fr;
+    }
+    .pp__sticky {
+      position: static;
+    }
+    .pp__gallery {
+      margin-inline: calc(var(--gutter) * -1);
+    }
+    .pp__zoom,
+    .pp__ph {
+      border-radius: 0;
+    }
+    .pp__thumbs {
+      padding-inline: var(--gutter);
+    }
+    .pnav,
+    :global(.hdr:not(.is-compact)) ~ main .pnav {
+      top: var(--header-h);
+      margin-inline: calc(var(--gutter) * -1);
+      padding-inline: var(--gutter);
+    }
+    .previews {
+      grid-template-columns: 1fr;
+    }
+    .previews__side {
+      position: static;
+    }
+  }
+  @media (max-width: 600px) {
+    .pp__buy {
+      padding: 16px;
+    }
+    .pp__actions {
+      flex-wrap: wrap;
+    }
+    .pp__add {
+      order: 3;
+      flex-basis: 100%;
+    }
+    .pp__actions .qty {
+      flex: 1;
+      justify-content: space-between;
+    }
+    .pdeliv__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

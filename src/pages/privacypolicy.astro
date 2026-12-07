@@ -1,0 +1,97 @@
+---
+import Info from '../layouts/Info.astro';
+import privacy from '../data/privacy.json';
+---
+
+<Info title={privacy.title} eyebrow="Документи" lead={privacy.intro}>
+  <nav class="icard toc" aria-labelledby="toc-h">
+    <h2 id="toc-h">Зміст</h2>
+    <ol>
+      {privacy.sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}
+    </ol>
+  </nav>
+  <article class="icard doc">
+    {
+      privacy.sections.map((s) => (
+        <section id={s.id}>
+          <h2>
+            <span>{s.n}.</span> {s.title}
+          </h2>
+          {s.blocks.map((b) =>
+            /^\d+\.\d+\./.test(b) ? (
+              <p class="doc__clause">
+                <strong>{b.match(/^\d+\.\d+(\.\d+)?\./)![0]}</strong>
+                {b.replace(/^\d+\.\d+(\.\d+)?\./, '')}
+              </p>
+            ) : (
+              <p class="doc__item">{b}</p>
+            ),
+          )}
+        </section>
+      ))
+    }
+  </article>
+</Info>
+
+<style>
+  .toc ol {
+    columns: 2;
+    column-gap: 32px;
+    padding-left: 1.3em;
+  }
+  .toc li {
+    break-inside: avoid;
+    padding: 4px 0;
+    font-size: 15px;
+  }
+  .toc li::marker {
+    color: var(--amber-600);
+    font-weight: 700;
+  }
+  .toc a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--amber-500);
+  }
+  .doc {
+    display: grid;
+    gap: 28px;
+    font-size: 15.5px;
+    color: var(--ink-2);
+  }
+  .doc section {
+    display: grid;
+    gap: 10px;
+    scroll-margin-top: calc(var(--header-h) + 60px);
+  }
+  .doc h2 {
+    font-size: 20px !important;
+    color: var(--ink);
+    margin-bottom: 4px !important;
+  }
+  .doc h2 span {
+    color: var(--amber-600);
+  }
+  .doc__clause strong {
+    color: var(--ink);
+    margin-right: 4px;
+  }
+  .doc__item {
+    padding-left: 18px;
+    position: relative;
+  }
+  .doc__item::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.7em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--amber-500);
+  }
+  @media (max-width: 700px) {
+    .toc ol {
+      columns: 1;
+    }
+  }
+</style>

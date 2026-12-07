@@ -1,0 +1,344 @@
+---
+import Icon from './Icon.astro';
+import ProductImage from './ProductImage.astro';
+import {
+  type Product,
+  productUrl,
+  formatPrice,
+  badgeLabel,
+  availabilityLabel,
+  toClient,
+} from '../lib/catalog';
+
+interface Props {
+  product: Product;
+  eager?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+const { product: p, eager = false, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const url = productUrl(p);
+const buyable = p.availability === 'in_stock';
+const payload = JSON.stringify(toClient(p));
+---
+
+<article
+  class="pcard"
+  data-product-card
+  data-id={p.id}
+  data-price={p.price}
+  data-ppk={p.pricePerKg ?? ''}
+  data-avail={p.availability}
+  data-badges={p.badges.join(' ')}
+  data-sub={p.subcategory ?? ''}
+  data-cats={p.categories.join(' ')}
+  data-pop={p.popularity}
+  data-title={p.title.toLowerCase()}
+  data-grams={p.weight.grams ?? ''}
+>
+  <a href={url} class="pcard__media" tabindex="-1" aria-hidden="true">
+    <ProductImage product={p} sizes="(max-width: 600px) 50vw, (max-width: 1100px) 33vw, 300px" eager={eager} />
+    {
+      p.badges.length > 0 && (
+        <span class="pcard__badges">
+          {p.badges.map((b) => (
+            <span class={`badge badge--${b}`}>{badgeLabel[b]}</span>
+          ))}
+        </span>
+      )
+    }
+    {p.weight.label && <span class="pcard__weight">{p.weight.approx ? '≈ ' : ''}{p.weight.label}</span>}
+  </a>
+  <button
+    class="pcard__fav"
+    type="button"
+    data-fav={payload}
+    aria-pressed="false"
+    aria-label={`Додати «${p.title}» в обране`}
+  >
+    <Icon name="heart" size={20} />
+  </button>
+
+  <div class="pcard__body">
+    <H class="pcard__title">
+      <a href={url}>{p.title}</a>
+    </H>
+    <div class="pcard__meta">
+      {
+        p.rating ? (
+          <span class="pcard__rating" title={`Оцінка ${p.rating} з 5`}>
+            <Icon name="star" size={14} />
+            {p.rating.toFixed(1).replace('.', ',')}
+            <span class="muted">({p.reviewCount})</span>
+          </span>
+        ) : null
+      }
+      <span class={`stock stock--${p.availability}`}>{availabilityLabel[p.availability]}</span>
+    </div>
+    <div class="pcard__buy">
+      <div class="pcard__price">
+        {p.oldPrice && <s class="pcard__old">{formatPrice(p.oldPrice)} грн</s>}
+        <strong>{formatPrice(p.price)} <span>грн</span></strong>
+        {p.pricePerKg && p.weight.grams !== 1000 && <small>{formatPrice(p.pricePerKg)} грн/кг</small>}
+      </div>
+      {
+        buyable ? (
+          <button class="pcard__add" type="button" data-add={payload} aria-label={`Додати «${p.title}» у кошик`}>
+            <Icon name="bag" size={20} />
+            <span class="pcard__add-label">У кошик</span>
+          </button>
+        ) : (
+          <span class="pcard__na">{p.availability === 'expected' ? 'Скоро' : 'Немає'}</span>
+        )
+      }
+    </div>
+  </div>
+</article>
+
+<style>
+  .pcard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 8px;
+    transition:
+      box-shadow 0.3s var(--ease),
+      transform 0.3s var(--ease),
+      border-color 0.3s;
+    min-width: 0;
+  }
+  .pcard:hover {
+    box-shadow: var(--shadow-md);
+    border-color: transparent;
+    transform: translateY(-2px);
+  }
+  .pcard__media {
+    position: relative;
+    display: block;
+    border-radius: 14px;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+  }
+  .pcard__media :global(.photo) {
+    height: 100%;
+  }
+  .pcard__media :global(img) {
+    transition: transform 0.6s var(--ease-out);
+  }
+  .pcard:hover .pcard__media :global(img) {
+    transform: scale(1.045);
+  }
+  .pcard__badges {
+    position: absolute;
+    left: 10px;
+    right: 56px;
+    top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    z-index: 1;
+  }
+  .pcard__weight {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    z-index: 1;
+    padding: 4px 9px;
+    border-radius: var(--r-pill);
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    background: rgb(20 20 20 / 55%);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgb(255 255 255 / 14%);
+  }
+  .pcard__fav {
+    position: absolute;
+    right: 16px;
+    top: 16px;
+    z-index: 2;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: rgb(20 20 20 / 40%);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgb(255 255 255 / 16%);
+    transition: background 0.2s, color 0.2s, transform 0.2s var(--ease);
+  }
+  .pcard__fav:hover {
+    background: rgb(20 20 20 / 65%);
+    transform: scale(1.06);
+  }
+  .pcard__fav[aria-pressed='true'] {
+    background: #fff;
+    color: var(--red-500);
+  }
+  .pcard__fav[aria-pressed='true'] :global(svg) {
+    fill: currentColor;
+  }
+  .pcard__body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 8px 6px;
+    flex: 1;
+  }
+  .pcard__title {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.35;
+    letter-spacing: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: calc(1.35em * 2);
+  }
+  .pcard__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+  }
+  .pcard__title a:hover {
+    color: var(--navy-600);
+  }
+  .pcard__meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 13px;
+  }
+  .pcard__meta .stock {
+    font-size: 12.5px;
+  }
+  .pcard__rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 700;
+  }
+  .pcard__rating :global(svg) {
+    color: var(--amber-500);
+    fill: currentColor;
+  }
+  .pcard__buy {
+    margin-top: auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 4px;
+  }
+  .pcard__price {
+    display: grid;
+    line-height: 1.1;
+  }
+  .pcard__price strong {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .pcard__price strong span {
+    font-family: var(--font-body);
+    font-size: 0.7em;
+    font-weight: 800;
+  }
+  .pcard__price small {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+  .pcard__old {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .pcard__add {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 16px 0 14px;
+    border-radius: var(--r-pill);
+    background: var(--ink);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    transition: background 0.2s, transform 0.15s var(--ease);
+    flex: none;
+  }
+  .pcard__add:hover {
+    background: var(--amber-500);
+    color: var(--ink);
+  }
+  .pcard__add:active {
+    transform: scale(0.95);
+  }
+  .pcard__add.is-added {
+    background: var(--green-600);
+    color: #fff;
+  }
+  .pcard__na {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 0 6px 10px;
+  }
+  @media (max-width: 1100px) {
+    .pcard__add-label {
+      display: none;
+    }
+    .pcard__add {
+      width: 44px;
+      padding: 0;
+      justify-content: center;
+    }
+  }
+  @media (max-width: 600px) {
+    .pcard {
+      padding: 6px;
+      border-radius: 16px;
+    }
+    .pcard__media {
+      border-radius: 11px;
+    }
+    .pcard__body {
+      padding: 10px 4px 4px;
+      gap: 6px;
+    }
+    .pcard__title {
+      font-size: 14px;
+    }
+    .pcard__price strong {
+      font-size: 17px;
+    }
+    .pcard__fav {
+      right: 12px;
+      top: 12px;
+      width: 34px;
+      height: 34px;
+    }
+    .pcard__add {
+      width: 40px;
+      height: 40px;
+    }
+    .pcard__meta .stock {
+      display: none;
+    }
+  }
+</style>

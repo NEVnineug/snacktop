@@ -1,0 +1,696 @@
+---
+import ProductCard from './ProductCard.astro';
+import Icon from './Icon.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import { type Product, categories, productsWord, sortForShelf, formatPrice } from '../lib/catalog';
+
+interface Chip {
+  href?: string;
+  value?: string;
+  label: string;
+  count: number;
+  current?: boolean;
+}
+interface Props {
+  title: string;
+  intro?: string;
+  products: Product[];
+  crumbs: { href?: string; label: string }[];
+  /** navigational chips (links to subcategories) */
+  links?: Chip[];
+  /** category filter chips (used on /catalog/) */
+  catFilter?: boolean;
+  search?: boolean;
+  currentSlug?: string;
+}
+const { title, intro, products, crumbs, links = [], catFilter = false, search = false, currentSlug } = Astro.props;
+const list = sortForShelf(products);
+const catNames = Object.fromEntries(categories.map((c) => [c.slug, c.name]));
+const prices = list.map((p) => p.price);
+const minP = Math.min(...prices);
+const maxP = Math.max(...prices);
+const count = (fn: (p: Product) => boolean) => list.filter(fn).length;
+const nHit = count((p) => p.badges.includes('hit'));
+const nNew = count((p) => p.badges.includes('new'));
+const nStock = count((p) => p.availability === 'in_stock');
+
+const priceBands = [
+  { v: '0-100', label: 'до 100 грн', n: count((p) => p.price <= 100) },
+  { v: '100-300', label: '100–300 грн', n: count((p) => p.price > 100 && p.price <= 300) },
+  { v: '300-600', label: '300–600 грн', n: count((p) => p.price > 300 && p.price <= 600) },
+  { v: '600-', label: 'від 600 грн', n: count((p) => p.price > 600) },
+].filter((b) => b.n > 0);
+const weightBands = [
+  { v: '0-150', label: 'до 150 г', n: count((p) => !!p.weight.grams && p.weight.grams <= 150) },
+  { v: '150-400', label: '150–400 г', n: count((p) => !!p.weight.grams && p.weight.grams > 150 && p.weight.grams <= 400) },
+  { v: '400-999', label: '400–999 г', n: count((p) => !!p.weight.grams && p.weight.grams > 400 && p.weight.grams < 1000) },
+  { v: '999-', label: 'від 1 кг', n: count((p) => !!p.weight.grams && p.weight.grams >= 1000) },
+].filter((b) => b.n > 0);
+
+const catChips = catFilter
+  ? categories.map((c) => ({ value: c.slug, label: c.name, count: c.count }))
+  : [];
+const others = categories.filter((c) => c.slug !== currentSlug);
+const PAGE = 24;
+---
+
+<div class="container">
+  <Breadcrumbs items={crumbs} />
+  <header class="cat-head">
+    <div>
+      <h1>
+        {title}
+        <span class="cat-head__count" data-head-count>{productsWord(list.length)}</span>
+      </h1>
+      {intro && <p class="cat-head__intro">{intro}</p>}
+    </div>
+    {
+      search && (
+        <form class="cat-search" role="search" data-catalog-search>
+          <Icon name="search" size={20} />
+          <label class="visually-hidden" for="cq">Пошук у каталозі</label>
+          <input id="cq" name="q" type="search" class="input" placeholder="Пошук у каталозі" autocomplete="off" />
+        </form>
+      )
+    }
+  </header>
+
+  {
+    links.length > 0 && (
+      <nav class="cat-links" aria-label="Підкатегорії">
+        {links.map((l) => (
+          <a href={l.href} class:list={['chip', { 'is-active': l.current }]} aria-current={l.current ? 'page' : undefined}>
+            {l.label}
+            <span class="count">{l.count}</span>
+          </a>
+        ))}
+      </nav>
+    )
+  }
+
+  <div class="catalog" data-catalog data-page={PAGE}>
+    <div class="toolbar" data-toolbar>
+      <button type="button" class="btn btn--soft toolbar__filters" data-filters-open aria-controls="filters">
+        <Icon name="filter" /> Фільтри <span class="toolbar__n" data-filters-n hidden></span>
+      </button>
+
+      <div class="filters-scrim" data-scrim hidden></div>
+      <div class="filters" id="filters" data-filters role="group" aria-label="Фільтри">
+        <div class="filters__head">
+          <h2>Фільтри</h2>
+          <button type="button" class="icon-btn" data-filters-close aria-label="Закрити фільтри"><Icon name="close" /></button>
+        </div>
+
+        <div class="filters__body">
+          {
+            catFilter && (
+              <fieldset class="fgroup fgroup--cats">
+                <legend>Категорія</legend>
+                <div class="fgroup__chips">
+                  {catChips.map((c) => (
+                    <button type="button" class="chip" aria-pressed="false" data-filter="cat" data-value={c.value}>
+                      {c.label}
+                      <span class="count">{c.count}</span>
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            )
+          }
+          <fieldset class="fgroup fgroup--quick">
+            <legend class="visually-hidden">Швидкі фільтри</legend>
+            <div class="fgroup__chips">
+              <button type="button" class="chip" aria-pressed="false" data-filter="avail" data-value="1">
+                <Icon name="check" size={16} />В наявності <span class="count">{nStock}</span>
+              </button>
+              {
+                nHit > 0 && (
+                  <button type="button" class="chip" aria-pressed="false" data-filter="badge" data-value="hit">
+                    <Icon name="flame" size={16} />
+                    Хіти <span class="count">{nHit}</span>
+                  </button>
+                )
+              }
+              {
+                nNew > 0 && (
+                  <button type="button" class="chip" aria-pressed="false" data-filter="badge" data-value="new">
+                    <Icon name="sparkle" size={16} />
+                    Новинки <span class="count">{nNew}</span>
+                  </button>
+                )
+              }
+            </div>
+          </fieldset>
+
+          <fieldset class="fgroup fgroup--drop">
+            <legend>Ціна</legend>
+            <details class="drop" data-drop>
+              <summary class="chip">Ціна <span data-drop-val="price"></span><Icon name="chevron-down" size={16} /></summary>
+              <div class="drop__panel">
+                <div class="fgroup__chips">
+                  {
+                    priceBands.map((b) => (
+                      <button type="button" class="chip" aria-pressed="false" data-filter="price" data-value={b.v}>
+                        {b.label} <span class="count">{b.n}</span>
+                      </button>
+                    ))
+                  }
+                </div>
+                <div class="range">
+                  <label>
+                    <span>від</span>
+                    <input class="input" type="number" inputmode="numeric" min="0" placeholder={formatPrice(minP)} data-price-min />
+                  </label>
+                  <span aria-hidden="true">—</span>
+                  <label>
+                    <span>до</span>
+                    <input class="input" type="number" inputmode="numeric" min="0" placeholder={formatPrice(maxP)} data-price-max />
+                  </label>
+                  <span class="range__cur">грн</span>
+                </div>
+              </div>
+            </details>
+          </fieldset>
+
+          {
+            weightBands.length > 1 && (
+              <fieldset class="fgroup fgroup--drop">
+                <legend>Вага</legend>
+                <details class="drop" data-drop>
+                  <summary class="chip">
+                    Вага <span data-drop-val="weight" />
+                    <Icon name="chevron-down" size={16} />
+                  </summary>
+                  <div class="drop__panel">
+                    <div class="fgroup__chips">
+                      {weightBands.map((b) => (
+                        <button type="button" class="chip" aria-pressed="false" data-filter="weight" data-value={b.v}>
+                          {b.label} <span class="count">{b.n}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </details>
+              </fieldset>
+            )
+          }
+
+          <button type="button" class="filters__reset link" data-reset hidden>Скинути фільтри</button>
+        </div>
+
+        <div class="filters__foot">
+          <button type="button" class="btn btn--ghost" data-reset-mobile>Скинути</button>
+          <button type="button" class="btn btn--primary" data-filters-close data-apply>Показати</button>
+        </div>
+      </div>
+
+      <label class="sort">
+        <Icon name="sort" size={18} />
+        <span class="visually-hidden">Сортування</span>
+        <select data-sort class="sort__select">
+          <option value="pop">Популярні</option>
+          <option value="cheap">Спочатку дешевші</option>
+          <option value="exp">Спочатку дорожчі</option>
+          <option value="ppk">Вигідніші за кг</option>
+          <option value="new">Новинки</option>
+          <option value="name">За назвою</option>
+        </select>
+      </label>
+    </div>
+
+    <p class="catalog__status" aria-live="polite" data-status></p>
+
+    <div class="grid" data-grid>
+      {
+        list.map((p, i) => (
+          <div
+            class="grid__cell"
+            data-cell
+            data-k={[p.categories.map((c) => catNames[c]).join(' '), p.sku, p.description.lead ?? ''].join(' ').toLowerCase()}
+            hidden={i >= PAGE}
+          >
+            <ProductCard product={p} eager={i < 4} headingLevel="h2" />
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="empty" data-empty hidden>
+      <div class="empty__ico"><Icon name="search" size={30} /></div>
+      <h2>Нічого не знайшли</h2>
+      <p class="muted">Спробуйте змінити або скинути фільтри.</p>
+      <button type="button" class="btn btn--dark" data-reset-empty>Скинути фільтри</button>
+    </div>
+
+    <div class="more" data-more-wrap>
+      <p class="more__txt" data-more-txt></p>
+      <div class="more__bar"><span data-more-bar></span></div>
+      <button type="button" class="btn btn--ghost btn--lg" data-more>Показати ще</button>
+    </div>
+  </div>
+
+  <section class="cat-others" aria-labelledby="others-title">
+    <h2 id="others-title">Інші категорії</h2>
+    <div class="cat-others__list">
+      {
+        others.map((c) => (
+          <a href={`/${c.slug}/`} class="chip">
+            {c.name} <span class="count">{c.count}</span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</div>
+
+<script>
+  import { initCatalog } from '../scripts/catalog';
+  initCatalog();
+</script>
+
+<style>
+  .cat-head {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px 40px;
+    flex-wrap: wrap;
+    padding-block: 10px 22px;
+  }
+  .cat-head h1 {
+    font-size: var(--fs-3xl);
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+  }
+  .cat-head__count {
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0;
+  }
+  .cat-head__intro {
+    margin-top: 10px;
+    color: var(--muted);
+    max-width: 64ch;
+  }
+  .cat-search {
+    position: relative;
+    width: min(380px, 100%);
+  }
+  .cat-search :global(svg) {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--muted);
+  }
+  .cat-search .input {
+    padding-left: 46px;
+    border-radius: var(--r-pill);
+  }
+
+  .cat-links {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 18px;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+  }
+
+  /* toolbar */
+  .toolbar {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    margin-bottom: 8px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  :global(.hdr:not(.is-compact)) ~ main .toolbar {
+    top: calc(var(--header-h) + 45px);
+  }
+  .toolbar__filters {
+    display: none;
+  }
+  .toolbar__n {
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 11px;
+    background: var(--amber-500);
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+  }
+  .filters {
+    flex: 1;
+    min-width: 0;
+  }
+  .filters__head,
+  .filters__foot,
+  .filters-scrim {
+    display: none;
+  }
+  .filters__body {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fgroup {
+    border: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .fgroup > legend {
+    display: none;
+  }
+  .fgroup--cats {
+    width: 100%;
+    order: -1;
+    margin-bottom: 4px;
+  }
+  .fgroup__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fgroup--cats .fgroup__chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .chip :global(svg) {
+    flex: none;
+  }
+  .chip[aria-pressed='true'] .count {
+    opacity: 0.75;
+  }
+
+  .drop {
+    position: relative;
+  }
+  .drop summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  .drop summary::-webkit-details-marker {
+    display: none;
+  }
+  .drop summary :global(svg) {
+    transition: transform 0.2s;
+  }
+  .drop[open] summary :global(svg) {
+    transform: rotate(180deg);
+  }
+  .drop summary.is-active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .drop__panel {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 8px);
+    z-index: 10;
+    width: max-content;
+    max-width: 360px;
+    padding: 14px;
+    border-radius: var(--r-lg);
+    background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-lg);
+    display: grid;
+    gap: 14px;
+  }
+  .range {
+    display: flex;
+    align-items: end;
+    gap: 8px;
+  }
+  .range label {
+    display: grid;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .range .input {
+    width: 110px;
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+  .range > span {
+    padding-bottom: 12px;
+    color: var(--muted);
+  }
+  .filters__reset {
+    margin-left: 6px;
+    font-size: 14px;
+  }
+
+  .sort {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: none;
+  }
+  .sort :global(svg) {
+    position: absolute;
+    left: 14px;
+    pointer-events: none;
+    color: var(--muted);
+  }
+  .sort__select {
+    appearance: none;
+    height: 40px;
+    padding: 0 36px 0 40px;
+    border-radius: var(--r-pill);
+    border: 1.5px solid var(--line-2);
+    background: var(--card)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236a7682' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      no-repeat right 14px center;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .sort__select:hover {
+    border-color: var(--ink);
+  }
+
+  .catalog__status {
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 600;
+    min-height: 1px;
+    margin: 8px 0 12px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .grid__cell {
+    display: grid;
+    animation: cell-in 0.4s var(--ease-out) both;
+  }
+  @keyframes cell-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  .empty {
+    text-align: center;
+    padding: 56px 16px;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+  }
+  .empty__ico {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--card);
+    border: 1px dashed var(--line-2);
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .empty h2 {
+    font-size: 22px;
+  }
+  .empty .btn {
+    margin-top: 10px;
+  }
+
+  .more {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    margin-top: 36px;
+  }
+  .more__txt {
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .more__bar {
+    width: 200px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .more__bar span {
+    display: block;
+    height: 100%;
+    background: var(--ink);
+    border-radius: inherit;
+    transition: width 0.4s var(--ease-out);
+  }
+
+  .cat-others {
+    margin-top: clamp(48px, 6vw, 80px);
+    padding: clamp(20px, 3vw, 32px);
+    border-radius: var(--r-xl);
+    background: var(--paper-2);
+  }
+  .cat-others h2 {
+    font-size: var(--fs-xl);
+    margin-bottom: 16px;
+  }
+  .cat-others__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  @media (max-width: 1100px) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 899px) {
+    .toolbar,
+    :global(.hdr:not(.is-compact)) ~ main .toolbar {
+      top: var(--header-h);
+    }
+    .toolbar__filters {
+      display: inline-flex;
+      min-height: 40px;
+      padding: 0 16px;
+      font-size: 14px;
+      flex: 1;
+    }
+    .sort {
+      flex: 1;
+    }
+    .sort__select {
+      width: 100%;
+    }
+    .filters {
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 120;
+      max-height: 88dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--paper);
+      border-radius: var(--r-xl) var(--r-xl) 0 0;
+      box-shadow: 0 -20px 60px rgb(11 31 44 / 35%);
+      transform: translateY(105%);
+      transition: transform 0.35s var(--ease-out);
+      visibility: hidden;
+    }
+    .toolbar:has(.filters.is-open) {
+      z-index: 200;
+    }
+    .filters.is-open {
+      transform: none;
+      visibility: visible;
+    }
+    .filters__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 10px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .filters__head h2 {
+      font-size: 20px;
+    }
+    .filters__body {
+      display: grid;
+      gap: 22px;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .fgroup > legend {
+      display: block;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .fgroup--cats .fgroup__chips {
+      flex-wrap: wrap;
+    }
+    .fgroup--drop .drop summary {
+      display: none;
+    }
+    .drop__panel {
+      position: static;
+      width: auto;
+      max-width: none;
+      padding: 0;
+      border: 0;
+      box-shadow: none;
+      background: none;
+    }
+    .drop:not([open]) > .drop__panel {
+      display: grid;
+    }
+    .filters__reset {
+      display: none;
+    }
+    .filters__foot {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 10px;
+      padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line);
+      background: var(--card);
+    }
+    .filters-scrim:not([hidden]) {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background: rgb(11 31 44 / 50%);
+    }
+  }
+  @media (max-width: 600px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .cat-head {
+      padding-bottom: 16px;
+    }
+  }
+</style>

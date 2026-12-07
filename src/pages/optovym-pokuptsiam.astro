@@ -1,0 +1,199 @@
+---
+import Info from '../layouts/Info.astro';
+import Icon from '../components/Icon.astro';
+import { wholesaleTiers, site } from '../lib/site';
+import { formatPrice } from '../lib/catalog';
+---
+
+<Info
+  title="Оптовим покупцям"
+  eyebrow="Для бізнесу"
+  lead="Закуски для барів, пабів, магазинів та корпоративів. Для замовлень від 10 000 грн діє система знижок від загальної вартості товару — до 10%."
+>
+  <section aria-labelledby="w-tiers">
+    <h2 id="w-tiers" class="ititle">Знижки від суми замовлення</h2>
+    <ul role="list" class="tiers">
+      {
+        wholesaleTiers.map((t, i) => (
+          <li class:list={{ 'is-top': i === wholesaleTiers.length - 1 }}>
+            <strong>{t.discount}%</strong>
+            <span>{t.to ? `${formatPrice(t.from)} – ${formatPrice(t.to)} грн` : `від ${formatPrice(t.from)} грн`}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="icard calc" aria-labelledby="w-calc">
+    <h2 id="w-calc">Калькулятор знижки</h2>
+    <label class="field">
+      <span>Сума замовлення, грн</span>
+      <input class="input calc__input" type="number" inputmode="numeric" min="0" step="500" value="15000" data-calc />
+    </label>
+    <input type="range" min="0" max="80000" step="500" value="15000" class="calc__range" data-calc-range aria-label="Сума замовлення" />
+    <div class="calc__out" aria-live="polite">
+      <div><span>Знижка</span><strong data-calc-pct>5%</strong></div>
+      <div><span>Ви заощадите</span><strong data-calc-save>750 грн</strong></div>
+      <div><span>До сплати</span><strong data-calc-total>14 250 грн</strong></div>
+    </div>
+    <p class="muted calc__hint" data-calc-hint></p>
+  </section>
+
+  <section class="icard" aria-labelledby="w-how">
+    <h2 id="w-how">Як оформити оптове замовлення</h2>
+    <ol role="list" class="isteps">
+      <li><div><strong>Зберіть кошик на сайті</strong><p>Будь-які позиції з каталогу, від 10 000 грн.</p></div></li>
+      <li><div><strong>Оберіть оплату «Оптовий покупець»</strong><p>Під час оформлення — знижка розрахується автоматично.</p></div></li>
+      <li><div><strong>Менеджер підтвердить деталі</strong><p>Узгодимо асортимент, оплату та доставку — по Україні або за кордон.</p></div></li>
+    </ol>
+    <div class="w-cta">
+      <a href="/catalog/" class="btn btn--primary btn--lg">До каталогу <Icon name="arrow-right" /></a>
+      <a href={site.phones[0].href} class="btn btn--ghost btn--lg"><Icon name="phone" />{site.phones[0].display}</a>
+    </div>
+  </section>
+
+  <p class="icallout icallout--teal">
+    <Icon name="globe" />
+    <span>Відправляємо оптові замовлення за кордон — після повної передоплати, перевізником на ваш вибір. <a href="/oplata-i-dostavka/#abroad">Деталі доставки</a></span>
+  </p>
+</Info>
+
+<script>
+  const tiers = [
+    { from: 60000, d: 10 },
+    { from: 30000, d: 7 },
+    { from: 10000, d: 5 },
+  ];
+  const fmt = (n: number) => `${Math.round(n).toLocaleString('uk-UA').replace(/ | /g, ' ')} грн`;
+  const input = document.querySelector<HTMLInputElement>('[data-calc]')!;
+  const range = document.querySelector<HTMLInputElement>('[data-calc-range]')!;
+  const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
+  function calc(v: number) {
+    const t = tiers.find((x) => v >= x.from);
+    const d = t?.d ?? 0;
+    $('[data-calc-pct]').textContent = `${d}%`;
+    $('[data-calc-save]').textContent = fmt((v * d) / 100);
+    $('[data-calc-total]').textContent = fmt(v - (v * d) / 100);
+    const next = [...tiers].reverse().find((x) => v < x.from);
+    $('[data-calc-hint]').textContent = next ? `Ще ${fmt(next.from - v)} — і знижка зросте до ${next.d}%.` : 'Максимальна знижка — 10%.';
+    range.style.setProperty('--p', `${Math.min(100, (v / Number(range.max)) * 100)}%`);
+  }
+  input.addEventListener('input', () => {
+    range.value = input.value;
+    calc(Number(input.value) || 0);
+  });
+  range.addEventListener('input', () => {
+    input.value = range.value;
+    calc(Number(range.value));
+  });
+  calc(Number(input.value));
+</script>
+
+<style>
+  .tiers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .tiers li {
+    display: grid;
+    gap: 6px;
+    padding: 24px;
+    border-radius: var(--r-xl);
+    background: var(--amber-100);
+  }
+  .tiers li.is-top {
+    background: var(--ink);
+    color: #fff;
+  }
+  .tiers strong {
+    font-family: var(--font-display);
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .tiers span {
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .calc {
+    display: grid;
+    gap: 16px;
+  }
+  .calc h2 {
+    margin-bottom: 0 !important;
+  }
+  .calc__input {
+    font-family: var(--font-display);
+    font-size: 22px;
+    max-width: 260px;
+  }
+  .calc__range {
+    --p: 20%;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--amber-500) var(--p), var(--paper-2) var(--p));
+    cursor: pointer;
+  }
+  .calc__range::-webkit-slider-thumb {
+    appearance: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 4px solid #fff;
+    box-shadow: var(--shadow-md);
+  }
+  .calc__range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 4px solid #fff;
+  }
+  .calc__out {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .calc__out div {
+    display: grid;
+    gap: 2px;
+    padding: 16px;
+    border-radius: var(--r-lg);
+    background: var(--paper);
+  }
+  .calc__out span {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .calc__out strong {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .calc__hint {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .w-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .icallout a {
+    font-weight: 800;
+    text-decoration: underline;
+  }
+  @media (max-width: 700px) {
+    .tiers,
+    .calc__out {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

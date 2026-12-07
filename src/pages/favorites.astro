@@ -1,0 +1,179 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+---
+
+<Base title="Обране" noindex>
+  <div class="container">
+    <Breadcrumbs items={[{ label: 'Обране' }]} />
+    <div class="fav-head">
+      <h1>Обране <span data-fav-n></span></h1>
+      <button type="button" class="btn btn--primary" data-fav-all hidden><Icon name="bag" />Додати все в кошик</button>
+    </div>
+    <ul role="list" class="fav-grid" data-fav-grid></ul>
+    <div class="fav-empty" data-fav-empty hidden>
+      <div class="fav-empty__ico"><Icon name="heart" size={34} /></div>
+      <h2>Тут поки порожньо</h2>
+      <p class="muted">Натискайте ♡ на товарах, щоб зберегти їх на потім — список збережеться в цьому браузері.</p>
+      <a href="/catalog/" class="btn btn--dark btn--lg">До каталогу</a>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { fav, cart, money, imgUrl, esc, ICON } from '../scripts/store';
+  const grid = document.querySelector<HTMLElement>('[data-fav-grid]')!;
+  const empty = document.querySelector<HTMLElement>('[data-fav-empty]')!;
+  const all = document.querySelector<HTMLButtonElement>('[data-fav-all]')!;
+  const n = document.querySelector<HTMLElement>('[data-fav-n]')!;
+  function render() {
+    const items = fav.items;
+    empty.hidden = items.length > 0;
+    all.hidden = !items.some((i) => i.a === 'in_stock');
+    n.textContent = items.length ? String(items.length) : '';
+    grid.innerHTML = items
+      .map((p) => {
+        const json = esc(JSON.stringify(p));
+        return `<li class="fcard">
+          <a href="${p.u}" class="fcard__img photo"><img src="${imgUrl(p.i)}" alt="" width="480" height="583" loading="lazy"></a>
+          <button type="button" class="fcard__rm" data-fav='${json}' aria-pressed="true" aria-label="Прибрати ${esc(p.t)} з обраного">${ICON.trash}</button>
+          <div class="fcard__body">
+            <a href="${p.u}" class="fcard__t">${esc(p.t)}</a>
+            <div class="fcard__row">
+              <strong>${money(p.p)}</strong>
+              ${p.a === 'in_stock' ? `<button type="button" class="fcard__add" data-add='${json}' aria-label="Додати ${esc(p.t)} у кошик">${ICON.bag}</button>` : '<span class="muted">Немає в наявності</span>'}
+            </div>
+          </div>
+        </li>`;
+      })
+      .join('');
+  }
+  all.addEventListener('click', () => {
+    fav.items.filter((i) => i.a === 'in_stock').forEach((p) => !cart.has(p.id) && cart.add(p));
+    (window as any).__openDialog?.('cart');
+  });
+  window.addEventListener('fav:change', render);
+  render();
+</script>
+
+<style>
+  .fav-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-block: 10px 24px;
+  }
+  .fav-head h1 {
+    font-size: var(--fs-3xl);
+  }
+  .fav-head h1 span {
+    font-size: 0.45em;
+    color: var(--muted);
+    vertical-align: middle;
+  }
+  .fav-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .fav-grid :global(.fcard) {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+  }
+  .fav-grid :global(.fcard__img) {
+    display: block;
+    aspect-ratio: 4 / 5;
+    border-radius: 14px;
+  }
+  .fav-grid :global(.fcard__rm) {
+    position: absolute;
+    right: 16px;
+    top: 16px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    color: var(--ink);
+  }
+  .fav-grid :global(.fcard__rm:hover) {
+    color: var(--red-500);
+  }
+  .fav-grid :global(.fcard__body) {
+    padding: 12px 8px 6px;
+    display: grid;
+    gap: 10px;
+    flex: 1;
+  }
+  .fav-grid :global(.fcard__t) {
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .fav-grid :global(.fcard__row) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+  }
+  .fav-grid :global(.fcard__row strong) {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 19px;
+  }
+  .fav-grid :global(.fcard__add) {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--ink);
+    color: #fff;
+  }
+  .fav-grid :global(.fcard__add:hover) {
+    background: var(--amber-500);
+    color: var(--ink);
+  }
+  .fav-grid :global(.fcard__add.is-added) {
+    background: var(--green-600);
+  }
+  .fav-empty {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    text-align: center;
+    padding: 60px 16px;
+  }
+  .fav-empty__ico {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--card);
+    border: 1px dashed var(--line-2);
+    color: var(--red-500);
+  }
+  .fav-empty h2 {
+    font-size: var(--fs-2xl);
+  }
+  .fav-empty p {
+    max-width: 44ch;
+    margin-bottom: 8px;
+  }
+  @media (max-width: 600px) {
+    .fav-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+  }
+</style>

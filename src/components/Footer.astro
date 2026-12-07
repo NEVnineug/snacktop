@@ -1,0 +1,246 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { site, infoNav } from '../lib/site';
+import { categories } from '../lib/catalog';
+const year = new Date().getFullYear();
+---
+
+<footer class="ftr dark">
+  <div class="container">
+    <div class="ftr__cta">
+      <div>
+        <h2>Не знайшли потрібне або є питання?</h2>
+        <p class="muted">Зателефонуйте — підкажемо зі смаками, вагою та доставкою, допоможемо зібрати замовлення.</p>
+      </div>
+      <div class="ftr__cta-actions">
+        <a href={site.phones[0].href} class="btn btn--primary btn--lg"><Icon name="phone" />{site.phones[0].display}</a>
+        <button type="button" class="btn btn--ghost-light btn--lg" data-open="callback">Передзвоніть мені</button>
+      </div>
+    </div>
+
+    <div class="ftr__grid">
+      <div class="ftr__brand">
+        <a href="/"><Logo variant="light" /></a>
+        <p class="muted">{site.tagline}. Закуски до пива для дому, компанії та бізнесу — роздріб і опт.</p>
+        <ul role="list" class="ftr__social">
+          {
+            site.socials.map((s) => (
+              <li>
+                <a href={s.href} target="_blank" rel="noopener" aria-label={s.name}>
+                  <Icon name={s.icon as any} size={20} />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <nav aria-label="Каталог" class="ftr__col ftr__col--cats">
+        <h3>Каталог</h3>
+        <ul role="list">
+          {categories.map((c) => <li><a href={`/${c.slug}/`}>{c.name}</a></li>)}
+        </ul>
+      </nav>
+
+      <nav aria-label="Покупцям" class="ftr__col">
+        <h3>Покупцям</h3>
+        <ul role="list">
+          {infoNav.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+          <li><a href="/favorites/">Обране</a></li>
+          <li><a href="/privacypolicy/">Угода користувача</a></li>
+        </ul>
+      </nav>
+
+      <div class="ftr__col">
+        <h3>Зв’язок</h3>
+        <ul role="list" class="ftr__contacts">
+          {
+            site.phones.map((p) => (
+              <li>
+                <a href={p.href}>
+                  <Icon name="phone" size={18} />
+                  {p.display}
+                </a>
+              </li>
+            ))
+          }
+          <li><span><Icon name="truck" size={18} />Відправка за {site.shipDays}</span></li>
+          <li><span><Icon name="globe" size={18} />Доставка по Україні та за кордон</span></li>
+        </ul>
+        <div class="ftr__pay" aria-label="Способи оплати">
+          <span>Visa</span><span>Mastercard</span><span>IBAN</span><span>Післяплата</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ftr__bottom">
+      <p>© {year} Snack Top. Інтернет-магазин закусок до пива.</p>
+      <p>Ціни вказано в гривнях. Мінімальне замовлення — {site.minOrder} грн.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ftr {
+    margin-top: auto;
+    padding-top: clamp(40px, 6vw, 72px);
+    padding-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .ftr::before {
+    content: '';
+    position: absolute;
+    width: 700px;
+    height: 700px;
+    right: -200px;
+    top: -380px;
+    background: radial-gradient(closest-side, rgb(107 170 174 / 22%), transparent);
+    pointer-events: none;
+  }
+  .ftr__cta {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px 48px;
+    flex-wrap: wrap;
+    padding: clamp(24px, 3vw, 40px);
+    border-radius: var(--r-xl);
+    background: linear-gradient(120deg, var(--navy-700), var(--navy-800));
+    border: 1px solid rgb(255 255 255 / 8%);
+  }
+  .ftr__cta h2 {
+    font-size: var(--fs-xl);
+    color: #fff;
+  }
+  .ftr__cta p {
+    margin-top: 8px;
+    max-width: 52ch;
+  }
+  .ftr__cta-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .ftr__grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.3fr 1.4fr 1fr 1.1fr;
+    gap: 40px;
+    padding-block: clamp(40px, 5vw, 64px);
+  }
+  .ftr__brand p {
+    margin-top: 18px;
+    max-width: 34ch;
+    font-size: 15px;
+  }
+  .ftr__social {
+    display: flex;
+    gap: 8px;
+    margin-top: 22px;
+  }
+  .ftr__social a {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 16%);
+    color: #dfe8ec;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .ftr__social a:hover {
+    background: var(--amber-500);
+    border-color: var(--amber-500);
+    color: var(--ink);
+  }
+  .ftr h3 {
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal-500);
+    margin-bottom: 16px;
+  }
+  .ftr__col ul {
+    display: grid;
+    gap: 10px;
+  }
+  .ftr__col--cats ul {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+  }
+  .ftr__col a {
+    color: #d3dde2;
+    font-size: 15px;
+    transition: color 0.2s;
+  }
+  .ftr__col a:hover {
+    color: var(--amber-500);
+  }
+  .ftr__contacts a,
+  .ftr__contacts span {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #d3dde2;
+    font-size: 15px;
+  }
+  .ftr__contacts a {
+    font-weight: 700;
+    font-size: 16px;
+    color: #fff;
+  }
+  .ftr__contacts :global(svg) {
+    color: var(--teal-500);
+    flex: none;
+  }
+  .ftr__pay {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 20px;
+  }
+  .ftr__pay span {
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: rgb(255 255 255 / 7%);
+    border: 1px solid rgb(255 255 255 / 10%);
+    font-size: 12px;
+    font-weight: 700;
+    color: #c9d6dd;
+  }
+  .ftr__bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px 24px;
+    flex-wrap: wrap;
+    padding-top: 24px;
+    border-top: 1px solid rgb(255 255 255 / 10%);
+    font-size: 13px;
+    color: #8ea3af;
+  }
+  @media (max-width: 1100px) {
+    .ftr__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 899px) {
+    .ftr {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+  }
+  @media (max-width: 600px) {
+    .ftr__grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    .ftr__cta-actions,
+    .ftr__cta-actions .btn {
+      width: 100%;
+    }
+  }
+</style>

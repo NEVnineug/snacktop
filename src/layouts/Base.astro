@@ -1,0 +1,107 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Overlays from '../components/Overlays.astro';
+import { site } from '../lib/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'product';
+  noindex?: boolean;
+  jsonld?: Record<string, unknown> | Record<string, unknown>[];
+  /** full-bleed pages (home) skip the main padding */
+  bare?: boolean;
+}
+
+const {
+  title,
+  description = 'Snack Top — інтернет-магазин закусок до пива: в’ялене м’ясо, джерки, кальмар, риба, сир, горіхи та готові бокси. Доставка Новою поштою по Україні та за кордон. Опт від 10 000 грн — знижка до 10%.',
+  image = '/brand/og.jpg',
+  type = 'website',
+  noindex = false,
+  jsonld,
+  bare = false,
+} = Astro.props;
+
+const fullTitle = title.includes('Snack Top') ? title : `${title} — Snack Top`;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const ogImage = new URL(image, site.url).href;
+
+const orgLd = {
+  '@context': 'https://schema.org',
+  '@type': 'OnlineStore',
+  name: 'Snack Top',
+  url: site.url,
+  logo: `${site.url}/brand/icon-512.png`,
+  slogan: site.tagline,
+  contactPoint: site.phones.map((p) => ({
+    '@type': 'ContactPoint',
+    telephone: p.href.replace('tel:', ''),
+    contactType: 'customer service',
+    areaServed: 'UA',
+    availableLanguage: ['uk'],
+  })),
+};
+const ldList = [orgLd, ...(jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [])];
+---
+
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content="#f7f3ec" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/favicon-64.png" sizes="64x64" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Snack Top" />
+    <meta property="og:locale" content="uk_UA" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(ldList)} />
+    <script is:inline define:vars={{ endpoint: site.formEndpoint }}>
+      window.__ST = { endpoint };
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Перейти до вмісту</a>
+    <Header />
+    <main id="main" class:list={{ 'main--bare': bare }}>
+      <slot />
+    </main>
+    <Footer />
+    <Overlays />
+    <script>
+      import '../scripts/app';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+  main {
+    flex: 1;
+    padding-bottom: clamp(56px, 7vw, 96px);
+  }
+  main.main--bare {
+    padding-bottom: 0;
+  }
+</style>

@@ -1,0 +1,173 @@
+---
+import Info from '../layouts/Info.astro';
+import Icon from '../components/Icon.astro';
+import { site, paymentMethods, deliveryMethods, faq } from '../lib/site';
+---
+
+<Info
+  title="Оплата і доставка"
+  lead={`Мінімальне замовлення — ${site.minOrder} грн. Після підтвердження відправляємо протягом ${site.shipDays} Новою поштою по Україні, а також за кордон.`}
+>
+  <section aria-labelledby="t-terms">
+    <h2 id="t-terms" class="ititle">Умови оформлення</h2>
+    <div class="igrid">
+      <div class="itile">
+        <Icon name="bag" size={26} />
+        <h3>Від {site.minOrder} грн</h3>
+        <p>Мінімальна сума замовлення на сайті. Кошик підкаже, скільки залишилось додати.</p>
+      </div>
+      <div class="itile">
+        <Icon name="clock" size={26} />
+        <h3>{site.shipDays}</h3>
+        <p>Термін відправки після оформлення та підтвердження замовлення.</p>
+      </div>
+      <div class="itile">
+        <Icon name="phone-call" size={26} />
+        <h3>Підтвердження</h3>
+        <p>Менеджер зв’яжеться, щоб уточнити деталі. Питання — за телефоном {site.phones[0].display}.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="icard" aria-labelledby="t-pay">
+    <h2 id="t-pay">Способи оплати</h2>
+    <ul role="list" class="rows">
+      {
+        paymentMethods.slice(0, 3).map((m) => (
+          <li>
+            <span class="rows__ico">
+              <Icon name={m.icon as any} />
+            </span>
+            <div>
+              <strong>{m.title}</strong>
+              <p>{m.note}</p>
+            </div>
+          </li>
+        ))
+      }
+      <li>
+        <span class="rows__ico"><Icon name="boxes" /></span>
+        <div>
+          <strong>Оптовий покупець</strong>
+          <p>Для замовлень від 10 000 грн — <a href="/optovym-pokuptsiam/">знижка до 10%</a>, умови узгоджує менеджер.</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="icard" aria-labelledby="t-ua">
+    <h2 id="t-ua">Доставка по Україні</h2>
+    <ul role="list" class="rows">
+      {
+        deliveryMethods.slice(0, 3).map((m) => (
+          <li>
+            <span class="rows__ico">
+              <Icon name={m.icon as any} />
+            </span>
+            <div>
+              <strong>{m.title}</strong>
+              <p>{m.note}. Вартість — за тарифами перевізника.</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="icard abroad-card" id="abroad" aria-labelledby="t-abroad">
+    <h2 id="t-abroad">Доставка за кордон</h2>
+    <p class="icallout icallout--teal">
+      <Icon name="globe" />
+      <span>Міжнародні замовлення відправляються <strong>лише після повної передоплати</strong>. Відправлення здійснюється через перевізника, якого обирає замовник.</span>
+    </p>
+    <h3 class="sub">Як оформити міжнародне замовлення</h3>
+    <ol role="list" class="isteps">
+      <li><div><strong>Оберіть перевізника</strong><p>Службу, яка доставляє посилки з України у вашу країну.</p></div></li>
+      <li><div><strong>Оформіть замовлення на сайті</strong><p>Оберіть спосіб доставки «Доставка за кордон».</p></div></li>
+      <li>
+        <div>
+          <strong>Вкажіть дані перевізника</strong>
+          <p>ПІБ отримувача, місто, номер відділення або пошти (у полі адреси), а також номер телефону.</p>
+        </div>
+      </li>
+      <li><div><strong>Додайте свої дані в коментар</strong><p>ПІБ, контактний телефон і місто призначення за кордоном.</p></div></li>
+    </ol>
+    <p class="muted small">
+      Відправлення здійснюються з понеділка по суботу протягом {site.shipDaysAbroad}. У разі затримок з боку поштових або транспортних служб
+      терміни доставки можуть змінюватися незалежно від нашої роботи.
+    </p>
+  </section>
+
+  <section aria-labelledby="t-faq">
+    <h2 id="t-faq" class="ititle">Часті питання</h2>
+    <div class="acc">
+      {
+        faq.map((f) => (
+          <details>
+            <summary>
+              {f.q}
+              <span class="plus">
+                <Icon name="plus" />
+              </span>
+            </summary>
+            <div class="acc-body">
+              <p>{f.a}</p>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+</Info>
+
+<style>
+  .rows {
+    display: grid;
+  }
+  .rows li {
+    display: flex;
+    gap: 16px;
+    padding: 16px 0;
+  }
+  .rows li + li {
+    border-top: 1px solid var(--line);
+  }
+  .rows__ico {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: var(--paper);
+    color: var(--amber-600);
+  }
+  .rows strong {
+    font-size: 16px;
+  }
+  .rows p {
+    color: var(--muted);
+    font-size: 14.5px;
+    margin-top: 2px;
+  }
+  .rows a {
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--amber-500);
+    text-underline-offset: 3px;
+  }
+  .abroad-card {
+    display: grid;
+    gap: 18px;
+  }
+  .abroad-card h2 {
+    margin-bottom: 0 !important;
+  }
+  .sub {
+    font-size: 17px;
+  }
+  .small {
+    font-size: 14px;
+  }
+</style>

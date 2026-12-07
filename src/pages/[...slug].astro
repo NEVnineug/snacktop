@@ -1,0 +1,142 @@
+---
+import Base from '../layouts/Base.astro';
+import CatalogView from '../components/CatalogView.astro';
+import ProductView from '../components/ProductView.astro';
+import {
+  categories,
+  products,
+  inCategory,
+  getCategory,
+  type Product,
+  type Category,
+  img,
+  productUrl,
+  formatPrice,
+} from '../lib/catalog';
+import { site } from '../lib/site';
+
+export function getStaticPaths() {
+  const cats = categories.map((c) => ({ params: { slug: c.slug }, props: { kind: 'category' as const, category: c } }));
+  const subs = categories.flatMap((c) =>
+    c.subcategories.map((s) => ({
+      params: { slug: s.slug },
+      props: { kind: 'sub' as const, category: c, sub: s },
+    })),
+  );
+  const prods = products.map((p) => ({
+    params: { slug: productUrl(p).replace(/^\/|\/$/g, '') },
+    props: { kind: 'product' as const, product: p },
+  }));
+  return [...cats, ...subs, ...prods];
+}
+
+type Props =
+  | { kind: 'category'; category: Category }
+  | { kind: 'sub'; category: Category; sub: Category['subcategories'][number] }
+  | { kind: 'product'; product: Product };
+
+const props = Astro.props as Props;
+
+const plain = (p: Product) =>
+  [p.description.lead, ...p.description.blocks.filter((b) => b.type === 'p').map((b) => b.text)]
+    .filter(Boolean)
+    .join(' ');
+const clip = (s: string, n = 155) => (s.length > n ? s.slice(0, s.lastIndexOf(' ', n)) + '…' : s);
+
+let seo: { title: string; description: string; image?: string; jsonld?: Record<string, unknown> };
+if (props.kind === 'product') {
+  const p = props.product;
+  const availUrl = {
+    in_stock: 'https://schema.org/InStock',
+    expected: 'https://schema.org/PreOrder',
+    out_of_stock: 'https://schema.org/OutOfStock',
+  }[p.availability];
+  seo = {
+    title: `${p.title} — купити за ${formatPrice(p.price)} грн`,
+    description: clip(
+      `${p.title}: ${formatPrice(p.price)} грн${p.weight.label ? `, ${p.weight.label}` : ''}. ${plain(p)} Доставка Новою поштою по Україні та за кордон.`,
+    ),
+    image: p.images[0] ? img(p.images[0], 960) : undefined,
+    jsonld: {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: p.title,
+      sku: p.sku,
+      image: p.images.map((i) => new URL(img(i, 960), site.url).href),
+      description: plain(p),
+      category: getCategory(p.category)?.name,
+      brand: { '@type': 'Brand', name: 'Snack Top' },
+      offers: {
+        '@type': 'Offer',
+        url: new URL(productUrl(p), site.url).href,
+        priceCurrency: 'UAH',
+        price: p.price,
+        availability: availUrl,
+        itemCondition: 'https://schema.org/NewCondition',
+      },
+      ...(p.rating
+        ? {
+            aggregateRating: { '@type': 'AggregateRating', ratingValue: p.rating, reviewCount: p.reviewCount },
+            review: p.reviews.slice(0, 5).map((r) => ({
+              '@type': 'Review',
+              author: { '@type': 'Person', name: r.name },
+              datePublished: r.date.slice(0, 10),
+              reviewBody: r.text,
+              ...(r.rating ? { reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5 } } : {}),
+            })),
+          }
+        : {}),
+    },
+  };
+} else {
+  const c = props.category;
+  const name = props.kind === 'sub' ? props.sub.name : c.name;
+  const list = props.kind === 'sub' ? inCategory(props.sub.slug) : inCategory(c.slug);
+  seo = {
+    title: `${name} — купити закуски до пива`,
+    description: `${name} в інтернет-магазині Snack Top: ${list.length} позицій від ${formatPrice(Math.min(...list.map((p) => p.price)))} грн. ${c.tagline}. Відправка за ${site.shipDays} Новою поштою, доставка за кордон, опт зі знижкою до 10%.`,
+    image: img(c.cover, 960),
+    jsonld: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name,
+      url: new URL(`/${props.kind === 'sub' ? props.sub.slug : c.slug}/`, site.url).href,
+    },
+  };
+}
+---
+
+<Base title={seo.title} description={seo.description} image={seo.image} jsonld={seo.jsonld} type={props.kind === 'product' ? 'product' : 'website'}>
+  {props.kind === 'product' && <ProductView product={props.product} />}
+  {
+    props.kind === 'category' && (
+      <CatalogView
+        title={props.category.name}
+        intro={props.category.tagline + '.'}
+        products={inCategory(props.category.slug)}
+        crumbs={[{ label: props.category.name }]}
+        currentSlug={props.category.slug}
+        links={props.category.subcategories.map((s) => ({ href: `/${s.slug}/`, label: s.name, count: s.count }))}
+      />
+    )
+  }
+  {
+    props.kind === 'sub' && (
+      <CatalogView
+        title={props.sub.name}
+        products={inCategory(props.sub.slug)}
+        crumbs={[{ href: `/${props.category.slug}/`, label: props.category.name }, { label: props.sub.name }]}
+        currentSlug={props.category.slug}
+        links={[
+          { href: `/${props.category.slug}/`, label: 'Усе м’ясо', count: props.category.count },
+          ...props.category.subcategories.map((s) => ({
+            href: `/${s.slug}/`,
+            label: s.name,
+            count: s.count,
+            current: s.slug === props.sub.slug,
+          })),
+        ]}
+      />
+    )
+  }
+</Base>

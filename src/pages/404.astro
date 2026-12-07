@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { categories } from '../lib/catalog';
+---
+
+<Base title="Сторінку не знайдено" noindex>
+  <div class="container nf">
+    <p class="nf__code" aria-hidden="true">4<span>0</span>4</p>
+    <h1>Ой, цю закуску вже розібрали</h1>
+    <p class="muted">Сторінку не знайдено — можливо, посилання застаріло або товар зник з асортименту.</p>
+    <form action="/catalog/" class="nf__search" role="search">
+      <label for="nfq" class="visually-hidden">Пошук</label>
+      <input id="nfq" name="q" class="input" placeholder="Що шукаємо? Наприклад, кальмар" />
+      <button class="btn btn--primary" type="submit"><Icon name="search" />Знайти</button>
+    </form>
+    <div class="nf__cats">
+      {categories.slice(0, 8).map((c) => <a href={`/${c.slug}/`} class="chip">{c.name}</a>)}
+    </div>
+    <a href="/" class="link">На головну <Icon name="arrow-right" /></a>
+  </div>
+</Base>
+
+<style>
+  .nf {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 16px;
+    padding-block: clamp(48px, 8vw, 110px);
+    max-width: 720px;
+  }
+  .nf__code {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(96px, 16vw, 180px);
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    color: var(--ink);
+  }
+  .nf__code span {
+    color: var(--amber-500);
+  }
+  .nf h1 {
+    font-size: var(--fs-2xl);
+  }
+  .nf__search {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    max-width: 480px;
+    margin-top: 8px;
+  }
+  .nf__search .input {
+    border-radius: var(--r-pill);
+  }
+  .nf__cats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 8px 0;
+  }
+</style>

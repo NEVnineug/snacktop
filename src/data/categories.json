@@ -1,0 +1,163 @@
+[
+ {
+  "slug": "sety",
+  "name": "Сети та бокси",
+  "tagline": "Готові набори для компанії та на подарунок",
+  "icon": "box",
+  "count": 24,
+  "minPrice": 960,
+  "cover": "dehustatsiinyi-boks-1.3-kh-1",
+  "subcategories": []
+ },
+ {
+  "slug": "m-yaso",
+  "name": "М’ясо",
+  "tagline": "В’ялене м’ясо, слайси, соломка, вушка",
+  "icon": "meat",
+  "count": 86,
+  "minPrice": 32,
+  "cover": "svynyna-chipsy-v-yaleni-khamon-po-kozatski-500h-1",
+  "subcategories": [
+   {
+    "slug": "vialene-miaso",
+    "name": "В’ялене м’ясо",
+    "count": 17
+   },
+   {
+    "slug": "miasni-slaisy-sukhi",
+    "name": "М’ясні слайси",
+    "count": 38
+   },
+   {
+    "slug": "miasni-solomky",
+    "name": "М’ясна соломка",
+    "count": 10
+   },
+   {
+    "slug": "svyniachi-vukha-p-yatochky-yazyk",
+    "name": "Вушка, п’яточки, язик",
+    "count": 18
+   }
+  ]
+ },
+ {
+  "slug": "dzherky",
+  "name": "Джерки",
+  "tagline": "Тонкі в’ялені скибочки з маринадами",
+  "icon": "jerky",
+  "count": 55,
+  "minPrice": 50,
+  "cover": "palychky-zi-svynyny-peppa-500h-1",
+  "subcategories": []
+ },
+ {
+  "slug": "v-yalena-ryba-ta-preservy",
+  "name": "В’ялена риба та пресерви",
+  "tagline": "Класика до пива та морепродукти",
+  "icon": "fish",
+  "count": 7,
+  "minPrice": 74,
+  "cover": "morskyi-kokteil-klasychnyi-500-h-1",
+  "subcategories": []
+ },
+ {
+  "slug": "sneky",
+  "name": "Снеки",
+  "tagline": "Кальмар, тунець, краб і рибні снеки",
+  "icon": "squid",
+  "count": 36,
+  "minPrice": 135,
+  "cover": "krevetka-sushena-papryka-1",
+  "subcategories": []
+ },
+ {
+  "slug": "kovbasky",
+  "name": "Ковбаски",
+  "tagline": "Чорізо, кабаноси, салямі",
+  "icon": "sausage",
+  "count": 21,
+  "minPrice": 76,
+  "cover": "kabanosy-polski-kuriachi-500h-1",
+  "subcategories": []
+ },
+ {
+  "slug": "syr",
+  "name": "Сир",
+  "tagline": "Копчена коса, сирні палички, чечіл",
+  "icon": "cheese",
+  "count": 16,
+  "minPrice": 55,
+  "cover": "kosa-kopchena-3sht-300-500h-1",
+  "subcategories": []
+ },
+ {
+  "slug": "horikhy",
+  "name": "Горіхи",
+  "tagline": "Фісташка, арахіс, мигдаль, мікси",
+  "icon": "nut",
+  "count": 24,
+  "minPrice": 190,
+  "cover": "fistashka-ssha-200h-1",
+  "subcategories": []
+ },
+ {
+  "slug": "ikra",
+  "name": "Ікра",
+  "tagline": "Червона ікра та в’ялена ікра",
+  "icon": "caviar",
+  "count": 21,
+  "minPrice": 45,
+  "cover": "chervona-ikra-kety-190h-1",
+  "subcategories": []
+ },
+ {
+  "slug": "chypsy",
+  "name": "Чипси",
+  "tagline": "М’ясні та класичні чипси",
+  "icon": "chips",
+  "count": 23,
+  "minPrice": 35,
+  "cover": "chipsy-zi-smakom-bekonu-do-bochkovoho-100h-1",
+  "subcategories": []
+ },
+ {
+  "slug": "sukharyky-ta-hrinky",
+  "name": "Сухарики та грінки",
+  "tagline": "Хрусткі житні й пшеничні",
+  "icon": "bread",
+  "count": 15,
+  "minPrice": 33,
+  "cover": "hrinky-do-bochkovoho-salo-1",
+  "subcategories": []
+ },
+ {
+  "slug": "konservy",
+  "name": "Консерви",
+  "tagline": "Печінка тріски, шпроти, сардини",
+  "icon": "can",
+  "count": 15,
+  "minPrice": 53,
+  "cover": "pechinka-trisky-premium-240h-1",
+  "subcategories": []
+ },
+ {
+  "slug": "kukurudza",
+  "name": "Кукурудза",
+  "tagline": "Смажена хрустка кукурудза",
+  "icon": "corn",
+  "count": 2,
+  "minPrice": 140,
+  "cover": "kukurudza-zi-smakom-syru-500h-1",
+  "subcategories": []
+ },
+ {
+  "slug": "nasinnia",
+  "name": "Насіння",
+  "tagline": "Соняшник і гарбуз",
+  "icon": "seed",
+  "count": 4,
+  "minPrice": 22,
+  "cover": "nasinnia-harbuza-solone-zolota-nyva-80h-1",
+  "subcategories": []
+ }
+]

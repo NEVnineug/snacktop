@@ -1,0 +1,264 @@
+---
+import Base from './Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import { infoNav, site } from '../lib/site';
+
+interface Props {
+  title: string;
+  lead?: string;
+  eyebrow?: string;
+  description?: string;
+  jsonld?: Record<string, unknown>;
+  wide?: boolean;
+}
+const { title, lead, eyebrow = 'Покупцям', description, jsonld, wide = false } = Astro.props;
+const path = Astro.url.pathname;
+---
+
+<Base title={title} description={description ?? lead} jsonld={jsonld}>
+  <div class="container">
+    <Breadcrumbs items={[{ label: title }]} />
+    <header class="page-hero">
+      <p class="eyebrow">{eyebrow}</p>
+      <h1>{title}</h1>
+      {lead && <p>{lead}</p>}
+    </header>
+    <div class:list={['info', { 'info--wide': wide }]}>
+      <div class="info__main">
+        <slot />
+      </div>
+      <aside class="info__aside">
+        <nav aria-label="Інформація для покупців" class="info__nav">
+          {
+            infoNav.map((l) => (
+              <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>
+                {l.label}
+                <Icon name="chevron-right" size={16} />
+              </a>
+            ))
+          }
+        </nav>
+        <div class="info__help">
+          <strong>Потрібна допомога?</strong>
+          <p class="muted">Підкажемо зі смаками, вагою, доставкою та оптом.</p>
+          {site.phones.map((p) => <a href={p.href} class="info__phone"><Icon name="phone" size={18} />{p.display}</a>)}
+          <button type="button" class="btn btn--primary btn--block" data-open="callback">Передзвоніть мені</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: clamp(24px, 4vw, 64px);
+    align-items: start;
+  }
+  .info__main {
+    display: grid;
+    gap: clamp(28px, 3.5vw, 44px);
+    min-width: 0;
+  }
+  .info__aside {
+    position: sticky;
+    top: calc(var(--header-h) + 64px);
+    display: grid;
+    gap: 16px;
+  }
+  .info__nav {
+    display: grid;
+    padding: 8px;
+    border-radius: var(--r-lg);
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  .info__nav a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 12px;
+    border-radius: var(--r-sm);
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--ink-2);
+  }
+  .info__nav a :global(svg) {
+    color: var(--muted);
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .info__nav a:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .info__nav a:hover :global(svg) {
+    opacity: 1;
+    transform: translateX(2px);
+  }
+  .info__nav a[aria-current] {
+    background: var(--ink);
+    color: #fff;
+  }
+  .info__nav a[aria-current] :global(svg) {
+    opacity: 1;
+    color: var(--amber-500);
+  }
+  .info__help {
+    display: grid;
+    gap: 8px;
+    padding: 20px;
+    border-radius: var(--r-lg);
+    background: var(--navy-800);
+    color: #fff;
+  }
+  .info__help .muted {
+    color: #9fb2bd;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .info__phone {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 17px;
+    padding: 2px 0;
+  }
+  .info__phone :global(svg) {
+    color: var(--teal-500);
+  }
+  .info__help .btn {
+    margin-top: 8px;
+  }
+  @media (max-width: 1000px) {
+    .info {
+      grid-template-columns: 1fr;
+    }
+    .info__aside {
+      position: static;
+    }
+  }
+
+  /* shared blocks for info pages */
+  .info__main :global(.icard) {
+    padding: clamp(20px, 3vw, 32px);
+    border-radius: var(--r-xl);
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  .info__main :global(.icard > h2),
+  .info__main :global(.ititle) {
+    font-size: var(--fs-xl);
+    margin-bottom: 16px;
+  }
+  .info__main :global(.igrid) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .info__main :global(.itile) {
+    padding: 20px;
+    border-radius: var(--r-lg);
+    background: var(--card);
+    border: 1px solid var(--line);
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .info__main :global(.itile > svg) {
+    color: var(--amber-600);
+  }
+  .info__main :global(.itile h3) {
+    font-size: 16px;
+    margin-top: 4px;
+  }
+  .info__main :global(.itile p) {
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+  .info__main :global(.icallout) {
+    display: flex;
+    gap: 14px;
+    padding: 18px 20px;
+    border-radius: var(--r-lg);
+    background: var(--amber-100);
+    color: #4a3608;
+  }
+  .info__main :global(.icallout svg) {
+    flex: none;
+    color: var(--amber-600);
+    margin-top: 2px;
+  }
+  .info__main :global(.icallout--teal) {
+    background: var(--teal-100);
+    color: var(--navy-800);
+  }
+  .info__main :global(.icallout--teal svg) {
+    color: var(--teal-600);
+  }
+  .info__main :global(.isteps) {
+    display: grid;
+    gap: 0;
+    counter-reset: st;
+  }
+  .info__main :global(.isteps > li) {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 16px;
+    padding-bottom: 22px;
+    counter-increment: st;
+  }
+  .info__main :global(.isteps > li::before) {
+    content: counter(st);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--ink);
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 15px;
+    position: relative;
+    z-index: 1;
+  }
+  .info__main :global(.isteps > li:not(:last-child)::after) {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 40px;
+    bottom: 0;
+    width: 2px;
+    background: var(--line);
+  }
+  .info__main :global(.isteps > li > div) {
+    padding-top: 8px;
+  }
+  .info__main :global(.isteps strong) {
+    display: block;
+    margin-bottom: 2px;
+  }
+  .info__main :global(.isteps p) {
+    color: var(--ink-2);
+    font-size: 15px;
+  }
+  .info__main :global(.ichecks) {
+    display: grid;
+    gap: 10px;
+  }
+  .info__main :global(.ichecks li) {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .info__main :global(.ichecks svg) {
+    flex: none;
+    color: var(--green-600);
+    margin-top: 3px;
+  }
+</style>

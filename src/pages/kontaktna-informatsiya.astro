@@ -1,0 +1,156 @@
+---
+import Info from '../layouts/Info.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../lib/site';
+---
+
+<Info
+  title="Контакти"
+  eyebrow="Зв’язок"
+  lead="Ми — інтернет-магазин і працюємо онлайн по всій Україні. Телефонуйте або залиште номер — передзвонимо."
+>
+  <section class="phones" aria-label="Телефони">
+    {
+      site.phones.map((p) => (
+        <a href={p.href} class="phone-card">
+          <span class="phone-card__ico">
+            <Icon name="phone" size={24} />
+          </span>
+          <span>
+            <small>Зателефонувати</small>
+            <strong>{p.display}</strong>
+          </span>
+          <Icon name="arrow-right" />
+        </a>
+      ))
+    }
+  </section>
+
+  <section class="icard cb" aria-labelledby="c-cb">
+    <div>
+      <h2 id="c-cb">Передзвонимо вам</h2>
+      <p class="muted">Залиште номер — менеджер відповість на питання щодо смаків, ваги, доставки чи оптових замовлень.</p>
+    </div>
+    <form class="cb__form" data-form="callback" novalidate>
+      <label class="field">
+        <span>Ім’я</span>
+        <input class="input" name="name" autocomplete="given-name" placeholder="Як до вас звертатися" />
+      </label>
+      <label class="field">
+        <span>Телефон *</span>
+        <input class="input" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380 __ ___ __ __" required data-phone />
+        <span class="field-error" data-error="phone" hidden>Вкажіть коректний номер телефону</span>
+      </label>
+      <button class="btn btn--primary btn--lg" type="submit">Чекаю дзвінка</button>
+    </form>
+    <p class="cb__done" data-done hidden><Icon name="check" /> Дякуємо! Ми незабаром передзвонимо.</p>
+  </section>
+
+  <section aria-labelledby="c-more">
+    <h2 id="c-more" class="ititle">Корисно знати</h2>
+    <div class="igrid">
+      <div class="itile"><Icon name="truck" size={26} /><h3>Відправки</h3><p>{site.shipWeekdays}. Термін — {site.shipDays} після підтвердження.</p></div>
+      <div class="itile"><Icon name="globe" size={26} /><h3>Географія</h3><p>Доставка Новою поштою по Україні та перевізником за кордон.</p></div>
+      <div class="itile"><Icon name="message" size={26} /><h3>Соцмережі</h3>
+        <p class="socials">
+          {site.socials.map((s) => <a href={s.href} target="_blank" rel="noopener" aria-label={s.name}><Icon name={s.icon as any} size={20} /></a>)}
+        </p>
+      </div>
+    </div>
+  </section>
+</Info>
+
+<style>
+  .phones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .phone-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 22px;
+    border-radius: var(--r-xl);
+    background: var(--card);
+    border: 1px solid var(--line);
+    transition: border-color 0.2s, transform 0.2s var(--ease), box-shadow 0.2s;
+  }
+  .phone-card:hover {
+    border-color: transparent;
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+  .phone-card > :global(svg:last-child) {
+    margin-left: auto;
+    color: var(--muted);
+  }
+  .phone-card__ico {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--amber-500);
+    flex: none;
+  }
+  .phone-card small {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .phone-card strong {
+    font-family: var(--font-display);
+    font-size: clamp(20px, 2vw, 26px);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .cb {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .cb h2 {
+    margin-bottom: 8px !important;
+  }
+  .cb__form {
+    display: grid;
+    gap: 12px;
+  }
+  .cb__done {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 14px 16px;
+    border-radius: var(--r-md);
+    background: var(--green-100);
+    color: var(--green-600);
+    font-weight: 700;
+  }
+  .socials {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .socials a {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .socials a:hover {
+    background: var(--amber-500);
+  }
+  @media (max-width: 700px) {
+    .phones,
+    .cb {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,91 @@
+---
+import ProductCard from './ProductCard.astro';
+import Icon from './Icon.astro';
+import type { Product } from '../lib/catalog';
+
+interface Props {
+  products: Product[];
+  label: string;
+  id?: string;
+  hidden?: boolean;
+}
+const { products, label, id, hidden = false } = Astro.props;
+---
+
+<div class="prail" data-rail-wrap id={id} hidden={hidden} role={id ? 'tabpanel' : undefined}>
+  <div class="rail" aria-label={label} tabindex="0">
+    {products.map((p) => <ProductCard product={p} />)}
+  </div>
+  <button class="prail__btn prail__btn--prev" type="button" data-rail-prev aria-label="Попередні товари">
+    <Icon name="chevron-left" />
+  </button>
+  <button class="prail__btn prail__btn--next" type="button" data-rail-next aria-label="Наступні товари">
+    <Icon name="chevron-right" />
+  </button>
+</div>
+
+<style>
+  .prail {
+    position: relative;
+    --rail-col: calc((100% - 3 * 16px) / 4);
+  }
+  .prail .rail {
+    padding: 4px 2px 12px;
+    margin: -4px -2px -12px;
+  }
+  .prail .rail:focus-visible {
+    outline-offset: 4px;
+  }
+  .prail__btn {
+    position: absolute;
+    top: 36%;
+    z-index: 3;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--card);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--line);
+    transition: opacity 0.2s, transform 0.2s var(--ease);
+  }
+  .prail__btn:hover {
+    transform: scale(1.06);
+  }
+  .prail__btn:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .prail__btn--prev {
+    left: -22px;
+  }
+  .prail__btn--next {
+    right: -22px;
+  }
+  @media (max-width: 1100px) {
+    .prail {
+      --rail-col: calc((100% - 2 * 16px) / 3);
+    }
+  }
+  @media (max-width: 899px) {
+    .prail__btn {
+      display: none;
+    }
+    .prail {
+      --rail-col: 42%;
+      margin-inline: calc(var(--gutter) * -1);
+    }
+    .prail .rail {
+      padding-inline: var(--gutter);
+      scroll-padding-inline: var(--gutter);
+      margin: -4px 0 -12px;
+      --rail-gap: 12px;
+    }
+  }
+  @media (max-width: 600px) {
+    .prail {
+      --rail-col: 62%;
+    }
+  }
+</style>
