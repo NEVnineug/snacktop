@@ -3,63 +3,266 @@ import { url } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { categories } from '../lib/catalog';
+import { site } from '../lib/site';
+
+const phone = site.phones[0];
+// crumbs left at the bottom of the empty bowl: [x, y, r]
+const crumbs = [
+  [258, 186, 3.2], [272, 196, 2.2], [292, 190, 2.8], [304, 176, 1.8], [248, 168, 2], [284, 206, 1.6],
+  [266, 150, 1.6], [314, 196, 2.2], [240, 190, 1.4], [298, 212, 2],
+];
+// snacks for the refilled bowl
+const nuts = [
+  [236, 148, -20], [262, 132, 30], [300, 138, -40], [320, 162, 15], [244, 196, 60], [276, 214, -10], [312, 204, 40], [226, 172, 80],
+];
 ---
 
 <Base title="Сторінку не знайдено" noindex>
-  <div class="container nf">
-    <p class="nf__code" aria-hidden="true">4<span>0</span>4</p>
-    <h1>Ой, цю закуску вже розібрали</h1>
-    <p class="muted">Сторінку не знайдено — можливо, посилання застаріло або товар зник з асортименту.</p>
-    <form action={url('/catalog/')} class="nf__search" role="search">
-      <label for="nfq" class="visually-hidden">Пошук</label>
-      <input id="nfq" name="q" class="input" placeholder="Що шукаємо? Наприклад, кальмар" />
-      <button class="btn btn--primary" type="submit"><Icon name="search" />Знайти</button>
-    </form>
-    <div class="nf__cats">
-      {categories.slice(0, 8).map((c) => <a href={url(`/${c.slug}/`)} class="chip">{c.name}</a>)}
+  <section class="st404" id="st404">
+    <div class="container st404__in">
+      <div class="st404__stage">
+        <svg viewBox="0 0 560 320" focusable="false">
+          <title id="st404-art-t">Ілюстрація: замість нуля в числі 404 — порожня миска з-під закусок, лишилися тільки крихти</title>
+          <defs>
+            <radialGradient id="st404Bowl" cx="40%" cy="35%" r="75%">
+              <stop offset="0" stop-color="#f7b03f" />
+              <stop offset=".6" stop-color="#f5a524" />
+              <stop offset="1" stop-color="#c97a06" />
+            </radialGradient>
+            <radialGradient id="st404In" cx="45%" cy="40%" r="65%">
+              <stop offset="0" stop-color="#fffaf0" />
+              <stop offset=".75" stop-color="#fdf0d6" />
+              <stop offset="1" stop-color="#ecd2a0" />
+            </radialGradient>
+            <clipPath id="st404Clip"><circle cx="280" cy="176" r="70" /></clipPath>
+            <g id="st404Nut">
+              <path d="M-13-5c-5 0-8 4-8 8s3 7 8 7c3 0 5-2 7-2s4 2 7 2c5 0 8-3 8-7s-3-8-8-8c-3 0-5 2-7 2s-4-2-7-2Z" fill="#d9a45a" stroke="#a8702a" stroke-width="1.2" />
+              <path d="M-14 0h2M-6 1h2M4 0h2M11 1h2" stroke="#a8702a" stroke-width="1" stroke-linecap="round" />
+            </g>
+          </defs>
+          <ellipse cx="280" cy="300" rx="215" ry="9" fill="#15212b" opacity=".07" />
+          <text class="st404__num" x="96" y="250" text-anchor="middle">4</text>
+          <text class="st404__num" x="464" y="250" text-anchor="middle">4</text>
+
+          <g class="st404__btn" id="st404-bowl" role="button" tabindex="0" aria-pressed="false" aria-label="Насипати закуски в миску" aria-describedby="st404-art-t">
+            <circle cx="284" cy="184" r="94" fill="#15212b" opacity=".08" />
+            <circle class="st404__rim" cx="280" cy="176" r="92" fill="url(#st404Bowl)" />
+            <circle cx="280" cy="176" r="80" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" />
+            <circle cx="280" cy="176" r="70" fill="url(#st404In)" />
+            <path d="M222 126a70 70 0 0 1 52-20" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7" />
+            <g class="st404__crumbs" fill="#b9813a">
+              {crumbs.map(([x, y, r]) => <circle cx={x} cy={y} r={r} />)}
+              <path d="M300 160l7-3 2 6-6 2z" fill="#e0b35f" />
+              <path d="M252 206l6-2 1 5-5 1z" fill="#e0b35f" />
+            </g>
+            <g class="st404__lone"><use href="#st404Nut" x="0" y="0" transform="translate(276 178) rotate(-12)" /></g>
+            <g class="st404__fill" clip-path="url(#st404Clip)" aria-hidden="true">
+              <circle cx="280" cy="176" r="70" fill="#ecc27a" />
+              <path d="M226 150c10-14 30-14 38 0-10 8-28 8-38 0Z" fill="#f2c14e" stroke="#d69a1c" />
+              <path d="M290 184c10-14 30-14 38 0-10 8-28 8-38 0Z" fill="#f2c14e" stroke="#d69a1c" />
+              <path d="M250 210c10-14 30-14 38 0-10 8-28 8-38 0Z" fill="#f2c14e" stroke="#d69a1c" />
+              <rect x="268" y="146" width="44" height="12" rx="6" fill="#8f3b24" transform="rotate(-24 290 152)" />
+              <rect x="236" y="174" width="40" height="11" rx="5.5" fill="#a2482b" transform="rotate(18 256 180)" />
+              {nuts.map(([x, y, a]) => <use href="#st404Nut" transform={`translate(${x} ${y}) rotate(${a})`} />)}
+            </g>
+          </g>
+
+          <g aria-hidden="true">
+            <use href="#st404Nut" transform="translate(392 286) rotate(18) scale(.9)" />
+            <path d="M178 284c4-6 12-8 18-4-3 6-11 9-18 4Z" fill="#e0b35f" stroke="#c48a2a" stroke-width="1" />
+            <g fill="#b9813a"><circle cx="160" cy="292" r="2" /><circle cx="206" cy="294" r="1.6" /><circle cx="368" cy="292" r="1.8" /><circle cx="420" cy="296" r="1.4" /></g>
+          </g>
+        </svg>
+      </div>
+      <p class="st404__hint" id="st404-hint"><Icon name="sparkle" /><span>Натисніть на миску, щоб насипати ще</span></p>
+
+      <p class="eyebrow">Помилка 404</p>
+      <h1>Ой, цю закуску <em>вже розібрали</em></h1>
+      <p class="muted st404__lead">Сторінку не знайдено — можливо, посилання застаріло або товар зник з асортименту. Знайдіть смаколик пошуком або оберіть категорію.</p>
+      <form action={url('/catalog/')} class="st404__search" role="search">
+        <label for="nfq" class="visually-hidden">Пошук</label>
+        <input id="nfq" name="q" class="input" placeholder="Що шукаємо? Наприклад, кальмар" />
+        <button class="btn btn--primary" type="submit"><Icon name="search" />Знайти</button>
+      </form>
+      <div class="st404__cats">
+        {categories.slice(0, 8).map((c) => <a href={url(`/${c.slug}/`)} class="chip">{c.name}</a>)}
+      </div>
+      <div class="st404__cta">
+        <a href={url('/catalog/')} class="btn btn--dark"><Icon name="grid" />Весь каталог</a>
+        <a href={url('/')} class="btn btn--ghost"><Icon name="home" />На головну</a>
+      </div>
+      <p class="st404__call">Допоможемо з вибором: <a href={phone.href}><Icon name="phone" />{phone.display}</a></p>
     </div>
-    <a href={url('/')} class="link">На головну <Icon name="arrow-right" /></a>
-  </div>
+  </section>
 </Base>
 
+<script>
+  const s = document.getElementById('st404');
+  const b = document.getElementById('st404-bowl');
+  const h = document.querySelector('#st404-hint span');
+  if (s && b && h) {
+    const toggle = () => {
+      const on = s.classList.toggle('is-full');
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-label', on ? 'Висипати закуски з миски' : 'Насипати закуски в миску');
+      h.textContent = on ? 'Ось так краще! А тепер — до каталогу' : 'Натисніть на миску, щоб насипати ще';
+    };
+    b.addEventListener('click', toggle);
+    b.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggle();
+      }
+    });
+  }
+</script>
+
 <style>
-  .nf {
+  .st404 {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: radial-gradient(55% 50% at 50% 28%, var(--amber-100) 0%, transparent 72%);
+  }
+  .st404__in {
     display: grid;
     justify-items: center;
     text-align: center;
     gap: 16px;
-    padding-block: clamp(48px, 8vw, 110px);
-    max-width: 720px;
+    padding-block: clamp(36px, 6vw, 80px) clamp(56px, 8vw, 110px);
+    max-width: 780px;
   }
-  .nf__code {
+  .st404__stage {
+    width: min(560px, 100%);
+  }
+  .st404__stage svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .st404__num {
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: clamp(96px, 16vw, 180px);
-    line-height: 0.9;
-    letter-spacing: -0.05em;
-    color: var(--ink);
+    font-size: 184px;
+    fill: var(--navy-700);
   }
-  .nf__code span {
-    color: var(--amber-500);
+  .st404__btn {
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
   }
-  .nf h1 {
-    font-size: var(--fs-2xl);
+  .st404__btn:focus-visible .st404__rim {
+    stroke: var(--navy-700);
+    stroke-width: 4;
   }
-  .nf__search {
+  .st404__lone {
+    transform-box: view-box;
+    transform-origin: 276px 186px;
+    animation: st404Rock 2.6s ease-in-out infinite;
+  }
+  .st404__crumbs {
+    transition: opacity 0.3s;
+  }
+  .st404__fill {
+    transform-box: view-box;
+    transform-origin: 280px 176px;
+    transform: scale(0.2);
+    opacity: 0;
+    transition: transform 0.5s var(--ease-out), opacity 0.3s;
+  }
+  .st404.is-full .st404__fill {
+    transform: scale(1);
+    opacity: 1;
+  }
+  .st404.is-full .st404__lone,
+  .st404.is-full .st404__crumbs {
+    opacity: 0;
+  }
+  .st404__hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: -6px;
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+  .st404__hint :global(svg) {
+    width: 16px;
+    height: 16px;
+    color: var(--amber-600);
+  }
+  .st404 h1 {
+    font-size: var(--fs-3xl);
+    line-height: 1.1;
+    max-width: 18ch;
+  }
+  .st404 h1 em {
+    font-style: normal;
+    color: var(--teal-600);
+  }
+  .st404__lead {
+    max-width: 56ch;
+  }
+  .st404__search {
     display: flex;
     gap: 8px;
     width: 100%;
     max-width: 480px;
     margin-top: 8px;
   }
-  .nf__search .input {
+  .st404__search .input {
     border-radius: var(--r-pill);
   }
-  .nf__cats {
+  .st404__cats {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
-    margin: 8px 0;
+    margin-top: 8px;
+  }
+  .st404__cta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .st404__call {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+  .st404__call a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 4px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .st404__call :global(svg) {
+    width: 16px;
+    height: 16px;
+    color: var(--teal-600);
+  }
+  @keyframes st404Rock {
+    0%,
+    100% {
+      transform: rotate(-8deg);
+    }
+    50% {
+      transform: rotate(8deg);
+    }
+  }
+  @media (max-width: 480px) {
+    .st404__cta .btn {
+      flex: 1 1 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .st404 * {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 </style>
